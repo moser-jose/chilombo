@@ -57,7 +57,11 @@ export default function PlanCard({
 				activeOpacity={0.8}
 			>
 				<Text style={styles.buttonText}>Começar Agora</Text>
-				<Ionicons name="arrow-forward" size={18} color="#fff" />
+				<Ionicons
+					name="arrow-forward"
+					size={18}
+					color={theme.colors.onPrimary}
+				/>
 			</TouchableOpacity>
 		</View>
 	)
@@ -151,9 +155,9 @@ const useStyles = (theme: Theme) =>
 			borderRadius: 12,
 		},
 		buttonText: {
-			color: '#fff',
-			fontSize: theme.size.xsB,
-			fontFamily: theme.fonts.medium.fontFamily,
+			fontSize: theme.size.sm,
+			fontFamily: theme.fonts.semibold.fontFamily,
+			color: theme.colors.onPrimary,
 			marginRight: 8,
 		},
 	})

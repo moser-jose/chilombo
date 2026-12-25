@@ -1,16 +1,14 @@
-import FontAwesome from '@expo/vector-icons/FontAwesome'
-import {
-	GestureHandlerRootView,
-	TouchableOpacity,
-} from 'react-native-gesture-handler'
-import { ThemeProvider as NavigationThemeProvider } from '@react-navigation/native'
+import { Ionicons } from '@expo/vector-icons'
+import { TouchableOpacity } from 'react-native'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { useFonts } from 'expo-font'
-import { Stack, useRouter } from 'expo-router'
+import { router, Stack, ThemeProvider } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
+import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
 import 'react-native-reanimated'
-import { ClerkProvider, ClerkLoaded, useAuth } from '@clerk/clerk-expo'
-import { tokenCache } from '@/cache'
+import { ClerkProvider, useAuth } from '@clerk/expo'
+import { tokenCache } from '@clerk/expo/token-cache'
 import {
 	Poppins_300Light,
 	Poppins_400Regular,
@@ -19,7 +17,6 @@ import {
 	Poppins_700Bold,
 } from '@expo-google-fonts/poppins'
 import { useTheme } from '@/src/hooks/useTheme'
-import { Ionicons } from '@expo/vector-icons'
 
 const clerkPublicKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!
 
@@ -29,13 +26,8 @@ if (!clerkPublicKey) {
 
 export { ErrorBoundary } from 'expo-router'
 
-export const unstable_settings = {
-	// Ensure that reloading on `/modal` keeps a back button present.
-	initialRouteName: '(auth)',
-}
-
 SplashScreen.setOptions({
-	duration: 1000,
+	duration: 400,
 	fade: true,
 })
 SplashScreen.preventAutoHideAsync()
@@ -47,18 +39,11 @@ export default function RootLayout() {
 		PoppinsMedium: Poppins_500Medium,
 		PoppinsSemiBold: Poppins_600SemiBold,
 		PoppinsBold: Poppins_700Bold,
-		...FontAwesome.font,
 	})
 
 	useEffect(() => {
 		if (error) throw error
 	}, [error])
-
-	useEffect(() => {
-		if (loaded) {
-			SplashScreen.hideAsync()
-		}
-	}, [loaded])
 
 	if (!loaded) {
 		return null
@@ -73,97 +58,65 @@ export default function RootLayout() {
 
 function RootLayoutNav() {
 	const { isLoaded, isSignedIn } = useAuth()
-	const router = useRouter()
-	const { navigationTheme } = useTheme()
+	const { theme } = useTheme()
+
+	// O splash só sai quando se sabe se há sessão, para não piscar um ecrã vazio.
 	useEffect(() => {
-		if (isLoaded && !isSignedIn) {
-			router.push('/(auth)')
-		}
+		if (isLoaded) SplashScreen.hideAsync()
 	}, [isLoaded])
+
+	if (!isLoaded) return null
+
+	const modalOptions = {
+		headerShown: true,
+		presentation: 'modal',
+		headerStyle: { backgroundColor: theme.colors.background },
+		headerTitleStyle: { fontFamily: theme.fonts.semibold.fontFamily },
+		headerLeft: () => (
+			<TouchableOpacity
+				onPress={() => router.back()}
+				accessibilityRole="button"
+				accessibilityLabel="Fechar"
+				style={{ padding: 6 }}
+			>
+				<Ionicons name="close" size={24} color={theme.colors.text} />
+			</TouchableOpacity>
+		),
+	} as const
 
 	return (
 		<GestureHandlerRootView style={{ flex: 1 }}>
-			<ClerkLoaded>
-				<NavigationThemeProvider value={navigationTheme}>
-					<Stack>
+			<ThemeProvider value={theme}>
+				<StatusBar style={theme.dark ? 'light' : 'dark'} />
+				<Stack screenOptions={{ headerShown: false }}>
+					<Stack.Protected guard={!!isSignedIn} redirectTo="(auth)">
+						<Stack.Screen name="(main)" />
+						<Stack.Screen name="(user)" />
+						<Stack.Screen name="(checkout)" />
+						<Stack.Screen name="(services)/service-details" />
+						<Stack.Screen name="(services)/completed-service-details" />
 						<Stack.Screen
 							name="(modals)/search"
-							options={{
-								presentation: 'modal',
-								title: 'Pesquisar por serviço',
-								headerStyle: {
-									backgroundColor: navigationTheme.colors.background,
-								},
-								headerLeft: () => (
-									<TouchableOpacity onPress={() => router.back()}>
-										<Ionicons
-											name="close-outline"
-											size={28}
-											color={navigationTheme.colors.text}
-										/>
-									</TouchableOpacity>
-								),
-							}}
+							options={{ ...modalOptions, title: 'Pesquisar serviço' }}
 						/>
 						<Stack.Screen
 							name="(modals)/edit-profile"
-							options={{
-								presentation: 'modal',
-								title: 'Editar Perfil',
-								headerStyle: {
-									backgroundColor: navigationTheme.colors.background,
-								},
-								headerLeft: () => (
-									<TouchableOpacity onPress={() => router.back()}>
-										<Ionicons
-											name="close-outline"
-											size={28}
-											color={navigationTheme.colors.text}
-										/>
-									</TouchableOpacity>
-								),
-							}}
+							options={{ ...modalOptions, title: 'Editar Perfil' }}
 						/>
 						<Stack.Screen
 							name="(modals)/address-add"
-							options={{
-								presentation: 'modal',
-								title: 'Editar Perfil',
-								headerStyle: {
-									backgroundColor: navigationTheme.colors.background,
-								},
-								headerLeft: () => (
-									<TouchableOpacity onPress={() => router.back()}>
-										<Ionicons
-											name="close-outline"
-											size={28}
-											color={navigationTheme.colors.text}
-										/>
-									</TouchableOpacity>
-								),
-							}}
-						/>
-						<Stack.Screen name="(auth)" options={{ headerShown: false }} />
-						<Stack.Screen name="(main)" options={{ headerShown: false }} />
-						<Stack.Screen name="(user)" options={{ headerShown: false }} />
-						<Stack.Screen
-							name="(services)/service-details"
-							options={{
-								headerShown: false,
-								title: 'Detalhes do Serviço',
-								headerStyle: {
-									backgroundColor: navigationTheme.colors.background,
-								},
-							}}
+							options={{ ...modalOptions, title: 'Adicionar Endereço' }}
 						/>
 						<Stack.Screen
-							name="(services)/completed-service-details"
-							options={{ headerShown: false }}
+							name="(modals)/address-edit"
+							options={{ ...modalOptions, title: 'Editar Endereço' }}
 						/>
-						<Stack.Screen name="(checkout)" options={{ headerShown: false }} />
-					</Stack>
-				</NavigationThemeProvider>
-			</ClerkLoaded>
+					</Stack.Protected>
+					<Stack.Protected guard={!isSignedIn} redirectTo="(main)">
+						<Stack.Screen name="(auth)" />
+					</Stack.Protected>
+				</Stack>
+			</ThemeProvider>
 		</GestureHandlerRootView>
 	)
 }

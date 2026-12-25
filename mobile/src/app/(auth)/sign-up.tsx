@@ -14,7 +14,8 @@ import * as Haptics from 'expo-haptics'
 import { Ionicons } from '@expo/vector-icons'
 import { Text } from '@/src/components/Themed'
 import { FontSize } from '@/src/constants/FontSize'
-import { isClerkAPIResponseError, useSignUp } from '@clerk/clerk-expo'
+import { isClerkAPIResponseError } from '@clerk/expo'
+import { useSignUp } from '@clerk/expo/legacy'
 import { useRouter } from 'expo-router'
 import { useState, useEffect, useRef } from 'react'
 import Colors from '@/src/constants/Theme'
@@ -23,9 +24,8 @@ import {
 	getPasswordRequirements,
 	isStrongPassword,
 } from '../../utils/strenghPasswordForce'
-import { formatPhoneNumber } from '@/src/utils/formatPhone'
 import { Stack } from 'expo-router'
-import { ClerkAPIError } from '@clerk/types'
+import { ClerkAPIError } from '@clerk/expo/types'
 import { ModalSSO } from '@/src/components/modal/ModalSSO'
 import { TextInput, TouchableOpacity } from '@/src/components/Themed'
 import { useTheme } from '@/src/hooks/useTheme'
@@ -159,16 +159,15 @@ export default function SignUp() {
 		if (process.env.EXPO_OS === 'ios') {
 			await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
 		}
+		setErrors([])
 		setIsLoading(true)
 
 		try {
-			const formattedPhone = formatPhoneNumber(phone)
 			await signUp.create({
 				emailAddress,
 				password,
 				firstName,
 				lastName,
-				//phoneNumber: formattedPhone,
 				unsafeMetadata: {
 					address,
 				},
@@ -185,16 +184,6 @@ export default function SignUp() {
 			setIsLoading(false)
 		}
 	}
-
-	/* if (pendingVerification) {
-		return (
-			<ModalSSO
-				openModal={openModal}
-				isDark={theme.dark}
-				emailAddress={emailAddress}
-			/>
-		)
-	} */
 
 	return (
 		<>
@@ -213,7 +202,7 @@ export default function SignUp() {
 					),
 				}}
 			/>
-			<TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+			<TouchableWithoutFeedback accessible={false} onPress={Keyboard.dismiss}>
 				<KeyboardAvoidingView
 					behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
 					keyboardVerticalOffset={Platform.OS === 'ios' ? 18 : 0}
@@ -348,23 +337,7 @@ export default function SignUp() {
 									onPress={onSignUpPress}
 									style={styles.button}
 								>
-									<Text
-										style={[
-											styles.buttonText,
-											/* {
-											color:
-												isPasswordStrong && !isDark
-													? Colors.light.background
-													: !isPasswordStrong && !isDark
-														? Colors.light.primaryMuted
-														: isPasswordStrong && isDark
-															? Colors.dark.text
-															: Colors.dark.textMuted,
-										}, */
-										]}
-									>
-										Criar conta
-									</Text>
+									<Text style={styles.buttonText}>Criar conta</Text>
 								</TouchableOpacity>
 
 								<View
@@ -389,12 +362,6 @@ export default function SignUp() {
 										</Text>
 									</Pressable>
 								</View>
-
-								{/* {errors.map(error => (
-								<Text key={error.longMessage} style={{ color: 'red' }}>
-									{error.longMessage}
-								</Text>
-							))} */}
 							</View>
 						</Animated.View>
 					</ScrollView>
@@ -437,34 +404,13 @@ const makeStyles = (theme: Theme) =>
 			color: theme.colors.text,
 			fontFamily: theme.fonts.regular.fontFamily,
 		},
-		/* textInput: {
-			padding: '.7%',
-			fontSize: 16,
-			marginLeft: 6,
-			fontFamily: theme.fonts.regular.fontFamily,
-			color: isDark ? Colors.dark.text : Colors.light.text,
-		},
-		input: {
-			padding: 10,
-			borderRadius: 10,
-			width: '100%',
-			flexDirection: 'row',
-			borderColor: isDark ? Colors.dark.borderInput : Colors.light.borderInput,
-			alignItems: 'center',
-			borderWidth: 1,
-			marginBottom: 20,
-			backgroundColor: isDark
-				? Colors.dark.ImputBackgroundColors
-				: Colors.light.ImputBackgroundColors,
-		}, */
 		button: {
 			marginVertical: 20,
 		},
 		buttonText: {
-			fontSize: FontSize.sm,
-			fontFamily: theme.fonts.regular.fontFamily,
-			letterSpacing: 0.5,
-			color: theme.colors.black,
+			fontSize: theme.size.sm,
+			fontFamily: theme.fonts.semibold.fontFamily,
+			color: theme.colors.onPrimary,
 		},
 		title: {
 			fontSize: 20,

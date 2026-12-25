@@ -19,22 +19,24 @@ describe('Star', () => {
 	}
 
 	describe('Rendering', () => {
-		it('should render the star icon and rating', () => {
-			const { getByText, getByTestId } = render(<Star {...defaultProps} />)
+		it('should render the star icon and rating', async () => {
+			const { getByText, getByTestId } = await render(
+				<Star {...defaultProps} />,
+			)
 
 			expect(getByTestId('icon-star')).toBeTruthy()
 			expect(getByText('4.5')).toBeTruthy()
 		})
 
-		it('should render with correct star icon properties', () => {
-			const { getByTestId } = render(<Star {...defaultProps} />)
+		it('should render with correct star icon properties', async () => {
+			const { getByTestId } = await render(<Star {...defaultProps} />)
 			const starIcon = getByTestId('icon-star')
 
 			expect(starIcon.props.children).toBe('star-12-#FFC107')
 		})
 
-		it('should render with default text color', () => {
-			const { getByText } = render(<Star {...defaultProps} />)
+		it('should render with default text color', async () => {
+			const { getByText } = await render(<Star {...defaultProps} />)
 			const ratingText = getByText('4.5')
 
 			expect(ratingText.props.style).toContainEqual({ color: '#fff' })
@@ -42,9 +44,9 @@ describe('Star', () => {
 	})
 
 	describe('Props and Customization', () => {
-		it('should apply custom text color when provided', () => {
+		it('should apply custom text color when provided', async () => {
 			const customColor = '#FF0000'
-			const { getByText } = render(
+			const { getByText } = await render(
 				<Star {...defaultProps} textColor={customColor} />,
 			)
 			const ratingText = getByText('4.5')
@@ -52,9 +54,9 @@ describe('Star', () => {
 			expect(ratingText.props.style).toContainEqual({ color: customColor })
 		})
 
-		it('should apply custom style when provided', () => {
+		it('should apply custom style when provided', async () => {
 			const customStyle = { backgroundColor: 'red', marginTop: 10 }
-			const { getByTestId } = render(
+			const { getByTestId } = await render(
 				<Star {...defaultProps} style={customStyle} />,
 			)
 			const container = getByTestId('star-container')
@@ -62,38 +64,38 @@ describe('Star', () => {
 			expect(container.props.style).toContain(customStyle)
 		})
 
-		it('should handle different rating values', () => {
-			const { getByText, rerender } = render(<Star rating={0} />)
+		it('should handle different rating values', async () => {
+			const { getByText, rerender } = await render(<Star rating={0} />)
 			expect(getByText('0')).toBeTruthy()
 
-			rerender(<Star rating={5} />)
+			await rerender(<Star rating={5} />)
 			expect(getByText('5')).toBeTruthy()
 
-			rerender(<Star rating={3.7} />)
+			await rerender(<Star rating={3.7} />)
 			expect(getByText('3.7')).toBeTruthy()
 		})
 	})
 
 	describe('Edge Cases', () => {
-		it('should handle negative rating values', () => {
-			const { getByText } = render(<Star rating={-1} />)
+		it('should handle negative rating values', async () => {
+			const { getByText } = await render(<Star rating={-1} />)
 			expect(getByText('-1')).toBeTruthy()
 		})
 
-		it('should handle very large rating values', () => {
-			const { getByText } = render(<Star rating={999.99} />)
+		it('should handle very large rating values', async () => {
+			const { getByText } = await render(<Star rating={999.99} />)
 			expect(getByText('999.99')).toBeTruthy()
 		})
 
-		it('should handle decimal rating values', () => {
-			const { getByText } = render(<Star rating={4.123} />)
+		it('should handle decimal rating values', async () => {
+			const { getByText } = await render(<Star rating={4.123} />)
 			expect(getByText('4.123')).toBeTruthy()
 		})
 	})
 
 	describe('Styling', () => {
-		it('should have correct container styling', () => {
-			const { getByTestId } = render(<Star rating={4.5} />)
+		it('should have correct container styling', async () => {
+			const { getByTestId } = await render(<Star rating={4.5} />)
 			const container = getByTestId('star-container')
 			const style = Array.isArray(container.props.style)
 				? container.props.style
@@ -115,8 +117,8 @@ describe('Star', () => {
 			)
 		})
 
-		it('should have correct text styling', () => {
-			const { getByText } = render(<Star rating={4.5} />)
+		it('should have correct text styling', async () => {
+			const { getByText } = await render(<Star rating={4.5} />)
 			const text = getByText('4.5')
 			const style = Array.isArray(text.props.style)
 				? text.props.style
@@ -133,8 +135,10 @@ describe('Star', () => {
 			)
 		})
 
-		it('should apply custom text color', () => {
-			const { getByText } = render(<Star rating={4.5} textColor="#FF0000" />)
+		it('should apply custom text color', async () => {
+			const { getByText } = await render(
+				<Star rating={4.5} textColor="#FF0000" />,
+			)
 			const text = getByText('4.5')
 			const style = Array.isArray(text.props.style)
 				? text.props.style
@@ -148,9 +152,11 @@ describe('Star', () => {
 			)
 		})
 
-		it('should apply custom container style', () => {
+		it('should apply custom container style', async () => {
 			const customStyle = { backgroundColor: 'red' }
-			const { getByTestId } = render(<Star rating={4.5} style={customStyle} />)
+			const { getByTestId } = await render(
+				<Star rating={4.5} style={customStyle} />,
+			)
 			const container = getByTestId('star-container')
 			const style = Array.isArray(container.props.style)
 				? container.props.style
@@ -162,13 +168,13 @@ describe('Star', () => {
 	})
 
 	describe('Accessibility', () => {
-		it('should have proper testID for star icon', () => {
-			const { getByTestId } = render(<Star {...defaultProps} />)
+		it('should have proper testID for star icon', async () => {
+			const { getByTestId } = await render(<Star {...defaultProps} />)
 			expect(getByTestId('icon-star')).toBeTruthy()
 		})
 
-		it('should have proper testID for container', () => {
-			const { getByTestId } = render(<Star {...defaultProps} />)
+		it('should have proper testID for container', async () => {
+			const { getByTestId } = await render(<Star {...defaultProps} />)
 			expect(getByTestId('star-container')).toBeTruthy()
 		})
 	})

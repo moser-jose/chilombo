@@ -1,5 +1,5 @@
-import { FontSize } from '@/src/types/FontSize'
-import { FontsType } from '@/src/types/FontFamily'
+import { FontSize } from '@/src/types/fontSize'
+import { FontsType } from '@/src/types/fontFamily'
 import { Colors } from '@/src/types/colors'
 export interface Theme {
 	dark: boolean

@@ -8,60 +8,16 @@ import {
 } from 'react-native'
 import { Text } from '@/src/components/Themed'
 import { Ionicons } from '@expo/vector-icons'
-import { useClerk, useUser } from '@clerk/clerk-expo'
+import { useClerk, useUser } from '@clerk/expo'
 import { FontSize } from '@/src/constants/FontSize'
 import { Link, useRouter } from 'expo-router'
 import CompletedServiceCard from '@/src/components/ui/CompletedServiceCard'
 import { Separator } from '@/src/components/ui/Separator'
 import { useTheme } from '@/src/hooks/useTheme'
+import { completedServices } from '@/src/constants/services'
 import { Theme } from '@/src/types/theme'
 import ModalMessage from '@/src/components/modal/ModalMessage'
 import { useState } from 'react'
-
-const completedServices = [
-	{
-		id: 1,
-		title: 'Limpeza Residencial',
-		image:
-			'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?q=80&w=1470&auto=format&fit=crop',
-		stars: 4.8,
-		likes: 126,
-		address: 'Rua Bié, Huambo, HBO',
-		description: 'Limpeza completa de residência com 3 quartos e 2 banheiros.',
-	},
-	{
-		id: 2,
-		title: 'Limpeza de Tapetes',
-		image:
-			'https://images.unsplash.com/photo-1603848198135-5ace8c4a91c3?q=80&w=1374&auto=format&fit=crop',
-		stars: 4.7,
-		likes: 98,
-		address: 'Cidade Alta, Huambo, HBO',
-		description:
-			'Limpeza profunda e higienização de tapetes de sala e quartos.',
-	},
-	{
-		id: 3,
-		title: 'Limpeza Empresarial',
-		image:
-			'https://images.unsplash.com/photo-1600585152220-90363fe7e115?q=80&w=1470&auto=format&fit=crop',
-		stars: 4.9,
-		likes: 215,
-		address: 'Rua dos Ministros, Huambo, HBO',
-		description: 'Serviço completo de limpeza para escritório com 10 salas.',
-	},
-	{
-		id: 4,
-		title: 'Limpeza de Sofás',
-		image:
-			'https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?q=80&w=1470&auto=format&fit=crop',
-		stars: 4.6,
-		likes: 87,
-		address: 'Lossambo, Huambo, HBO',
-		description:
-			'Higienização e limpeza profunda de sofá de 4 lugares e 2 poltronas.',
-	},
-]
 
 export default function UserScreen() {
 	const { user } = useUser()
@@ -115,8 +71,9 @@ export default function UserScreen() {
 		>
 			<View style={styles.container}>
 				<View style={styles.headerContainer}>
-					<Link href="/(modals)/edit-profile">
-						<View
+					<Link href="/(modals)/edit-profile" asChild>
+						<TouchableOpacity
+							accessibilityLabel="Editar perfil"
 							style={{
 								flex: 1,
 								backgroundColor: theme.colors.card,
@@ -142,18 +99,7 @@ export default function UserScreen() {
 									</View>
 								</View>
 							</View>
-							<View
-								style={{
-									justifyContent: 'center',
-									alignItems: 'center',
-									flexDirection: 'row',
-									gap: 10,
-									marginTop: 10,
-								}}
-							>
-								<Text style={[styles.userName]}>{user?.firstName}</Text>
-								<Text style={styles.userName}>{user?.lastName}</Text>
-							</View>
+							<Text style={styles.userName}>{user?.fullName}</Text>
 							<View style={styles.actionsTextContainer}>
 								{userVerified ? (
 									<View style={styles.verifyContainer}>
@@ -177,109 +123,8 @@ export default function UserScreen() {
 									</View>
 								)}
 							</View>
-						</View>
+						</TouchableOpacity>
 					</Link>
-
-					{/* <View>
-						<View style={styles.imageContainer}>
-							<Image
-								style={styles.profileImage}
-								source={{ uri: user?.imageUrl }}
-							/>
-							<View style={styles.editImageButton}>
-								<View style={styles.imageButton}>
-									<Ionicons name="ribbon-outline" size={18} color="white" />
-								</View>
-							</View>
-						</View>
-
-						<Text
-							style={[
-								styles.userName,
-								{
-									color: theme.colors.text,
-									marginBottom: -10,
-									fontFamily: theme.fonts.regular.fontFamily,
-									fontSize: FontSize.xl,
-								},
-							]}
-						>
-							{user?.firstName}
-						</Text>
-						<Text style={styles.userName}>{user?.lastName}</Text>
-					</View>
-					<View style={styles.actionsContainer}>
-						<View
-							style={{
-								justifyContent: 'center',
-								alignItems: 'center',
-								width: '100%',
-							}}
-						>
-							<View style={styles.actionsContainerButtons}>
-								<View style={styles.actionsButton}>
-									<Ionicons
-										name="wallet-outline"
-										size={26}
-										style={styles.icon}
-										color={theme.colors.colorIconInput}
-									/>
-									<Text style={styles.actionsButtonText}>1</Text>
-								</View>
-								<View style={styles.actionsButton}>
-									<Ionicons
-										name="chatbubbles-outline"
-										size={26}
-										style={styles.icon}
-										color={theme.colors.colorIconInput}
-									/>
-									<Text style={styles.actionsButtonText}>12</Text>
-								</View>
-								<View style={styles.actionsButton}>
-									<Ionicons
-										name="heart-outline"
-										size={26}
-										style={styles.icon}
-										color={theme.colors.colorIconInput}
-									/>
-									<Text style={styles.actionsButtonText}>12</Text>
-								</View>
-
-								<View style={styles.actionsButton}>
-									<Ionicons
-										name="star-outline"
-										size={26}
-										style={styles.icon}
-										color={theme.colors.colorIconInput}
-									/>
-									<Text style={styles.actionsButtonText}>4.5</Text>
-								</View>
-							</View>
-							<View style={styles.actionsTextContainer}>
-								{userVerified ? (
-									<View style={styles.verifyContainer}>
-										<Ionicons
-											name="ribbon-outline"
-											size={18}
-											color={theme.colors.primary}
-										/>
-										<Text style={styles.actionsText}>Perfil verificado</Text>
-									</View>
-								) : (
-									<View style={styles.verifyContainer}>
-										<Ionicons
-											name="close-circle"
-											size={18}
-											color={theme.colors.colorIconInput}
-										/>
-										<Text style={styles.actionsText}>
-											Perfil não verificado
-										</Text>
-									</View>
-								)}
-							</View>
-						</View>
-					</View> */}
 				</View>
 
 				<View style={styles.verifyContent}>
@@ -354,7 +199,11 @@ export default function UserScreen() {
 					</View>
 				</View>
 
-				<Separator text="Meus Serviços" more />
+				<Separator
+					text="Meus Serviços"
+					more
+					onPress={() => router.push('/(main)/(services)')}
+				/>
 				<FlatList
 					horizontal
 					showsHorizontalScrollIndicator={false}
@@ -363,7 +212,7 @@ export default function UserScreen() {
 					renderItem={({ index, item }) => (
 						<View
 							style={{
-								marginLeft: index === 0 ? 16 : 16,
+								marginLeft: 16,
 								marginRight: index === completedServices.length - 1 ? 16 : 0,
 								flex: 1,
 							}}
@@ -643,8 +492,10 @@ const useStyles = (theme: Theme) =>
 			borderRadius: 18,
 		},
 		userName: {
-			fontSize: theme.size.base,
-			fontFamily: theme.fonts.regular.fontFamily,
+			marginTop: 10,
+			marginBottom: 6,
+			fontSize: theme.size.md,
+			fontFamily: theme.fonts.semibold.fontFamily,
 			color: theme.colors.text,
 		},
 		separator: {

@@ -12,7 +12,7 @@ import {
 } from 'react-native'
 import { Text, View } from '@/src/components/Themed'
 import { Ionicons } from '@expo/vector-icons'
-import { useUser, useSession } from '@clerk/clerk-expo'
+import { useUser, useSession } from '@clerk/expo'
 import { FontSize } from '@/src/constants/FontSize'
 
 import { useRouter } from 'expo-router'
@@ -123,29 +123,24 @@ export default function EditProfileScreen() {
 						name: `profile-${Date.now()}.jpg`,
 					} as any)
 
-					try {
-						const networkState = await NetInfo.fetch()
-						if (!networkState.isConnected) {
-							throw new Error('Sem conexão com a internet')
-						}
-
-						await user.setProfileImage({
-							file: formData.get('file'),
-						})
-
-						setProfileImage(imageAsset.uri)
-						await user.reload()
-						return
-					} catch (uploadError: any) {
-						if (uploadError?.message?.includes('clerk_key_invalid')) {
-							throw uploadError
-						}
+					const networkState = await NetInfo.fetch()
+					if (!networkState.isConnected) {
+						throw new Error('Sem conexão com a internet')
 					}
+
+					await user.setProfileImage({
+						file: formData.get('file'),
+					})
+
+					setProfileImage(imageAsset.uri)
+					await user.reload()
 				} catch (error: any) {
 					Alert.alert(
 						'Erro',
-						'Não foi possível selecionar a imagem. Tente novamente.',
+						'Não foi possível atualizar a foto. Tente novamente.',
 					)
+				} finally {
+					setIsLoading(false)
 				}
 			}
 		} catch (error: any) {
@@ -199,6 +194,7 @@ export default function EditProfileScreen() {
 	return (
 		<>
 			<TouchableWithoutFeedback
+				accessible={false}
 				style={{ flex: 1, backgroundColor: theme.colors.background }}
 				onPress={Keyboard.dismiss}
 			>
@@ -224,10 +220,15 @@ export default function EditProfileScreen() {
 										/>
 
 										<TouchableOpacity
+											accessibilityLabel="Mudar a foto"
 											style={styles.editImageButton}
 											onPress={pickImage}
 										>
-											<Ionicons name="camera" size={18} color="white" />
+											<Ionicons
+												name="camera"
+												size={16}
+												color={theme.colors.onPrimary}
+											/>
 										</TouchableOpacity>
 									</View>
 									<Text style={styles.userName}>{user?.fullName}</Text>
@@ -344,14 +345,15 @@ const makeStyles = (theme: Theme) =>
 			paddingTop: 10,
 		},
 		userEmail: {
+			marginBottom: 24,
 			fontSize: FontSize.sm,
-			color: '#666',
+			color: theme.colors.muted,
 			fontFamily: theme.fonts.regular.fontFamily,
 		},
 		saveButton: {
-			color: theme.colors.background,
+			color: theme.colors.onPrimary,
 			fontSize: FontSize.sm,
-			fontFamily: theme.fonts.medium.fontFamily,
+			fontFamily: theme.fonts.semibold.fontFamily,
 		},
 		imageContainer: {
 			alignItems: 'center',
@@ -373,6 +375,8 @@ const makeStyles = (theme: Theme) =>
 			borderColor: theme.colors.primary,
 		},
 		editImageButton: {
+			paddingVertical: 0,
+			paddingHorizontal: 0,
 			position: 'absolute',
 			right: '1%',
 			bottom: 0,
@@ -389,13 +393,6 @@ const makeStyles = (theme: Theme) =>
 		inputGroup: {
 			justifyContent: 'flex-start',
 			textAlign: 'left',
-		},
-		label: {
-			fontSize: FontSize.sm,
-			fontFamily: theme.fonts.medium.fontFamily,
-			color: '#666',
-			textAlign: 'left',
-			backgroundColor: 'red',
 		},
 		input: {
 			borderWidth: 1,

@@ -1,7 +1,7 @@
-import { StyleProp, ViewStyle } from "react-native"
+import { ColorValue, StyleProp, ViewStyle } from "react-native"
 
 export interface SVGProps{
-    color?:string,
+    color?:ColorValue,
     width?:number
     height?:number
     style?:StyleProp<ViewStyle>

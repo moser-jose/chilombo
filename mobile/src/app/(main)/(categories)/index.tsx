@@ -1,34 +1,18 @@
-import { StyleSheet, ScrollView } from 'react-native'
-
-import { Text, View } from '@/src/components/Themed'
-import { useTheme } from '@/src/hooks/useTheme'
-import { Theme } from '@/src/types/theme'
+import { ScrollView, StyleSheet } from 'react-native'
+import Services from '@/src/components/ui/Services'
+import { services } from '@/src/constants/services'
 
 export default function CategoriesScreen() {
-	const { theme } = useTheme()
-	const styles = useStyles(theme)
 	return (
-		<View style={styles.container}>
-			<Text style={styles.title}>Em desenvolvimento</Text>
-		</View>
+		<ScrollView
+			contentInsetAdjustmentBehavior="automatic"
+			contentContainerStyle={styles.content}
+		>
+			<Services services={services} />
+		</ScrollView>
 	)
 }
 
-const useStyles = (theme: Theme) =>
-	StyleSheet.create({
-		container: {
-			flex: 1,
-			alignItems: 'center',
-			justifyContent: 'center',
-		},
-		title: {
-			fontSize: 20,
-			color: theme.colors.text,
-			fontFamily: theme.fonts.bold.fontFamily,
-		},
-		separator: {
-			marginVertical: 30,
-			height: 1,
-			width: '80%',
-		},
-	})
+const styles = StyleSheet.create({
+	content: { paddingVertical: 16 },
+})

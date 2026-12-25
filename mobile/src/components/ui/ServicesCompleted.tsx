@@ -1,9 +1,9 @@
-import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native'
-import FastImage from 'react-native-fast-image'
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
+import { Image } from 'expo-image'
 import { router } from 'expo-router'
 import { useTheme } from '@/src/hooks/useTheme'
 import { Theme } from '@/src/types/theme'
-import LinearGradient from 'react-native-linear-gradient'
+import { LinearGradient } from 'expo-linear-gradient'
 import { Ionicons } from '@expo/vector-icons'
 
 export default function ServicesCompleted({ services }: { services: any[] }) {
@@ -35,14 +35,10 @@ export default function ServicesCompleted({ services }: { services: any[] }) {
 						})
 					}
 				>
-					<FastImage
-						source={{
-							uri: item.image
-								? Image.resolveAssetSource(item.image).uri
-								: undefined,
-						}}
+					<Image
+						source={item.image}
 						style={styles.backgroundImage}
-						resizeMode={FastImage.resizeMode.cover}
+						contentFit="cover"
 					/>
 					<LinearGradient
 						colors={['rgba(0, 0, 0, 0.12)', 'rgba(0, 0, 0, 0.19)']}
@@ -80,7 +76,6 @@ const makeStyles = (theme: Theme) =>
 			borderRadius: 20,
 			width: '100%',
 			height: '100%',
-			//flex: 1,
 		},
 		containerImage: {
 			flex: 1,
@@ -118,11 +113,6 @@ const makeStyles = (theme: Theme) =>
 			fontFamily: theme.fonts.semibold.fontFamily,
 			color: '#fff',
 		},
-		headerContainerTop: {
-			backgroundColor: '#FF5959',
-			padding: 4,
-			borderRadius: 14,
-		},
 		headerContainer: {
 			position: 'absolute',
 			left: 0,
@@ -137,14 +127,9 @@ const makeStyles = (theme: Theme) =>
 			marginHorizontal: 7,
 			marginBottom: 7,
 		},
-		categoryTitleTop: {
-			fontSize: 10,
-			fontFamily: theme.fonts.semibold.fontFamily,
-			color: '#fff',
-		},
 
 		categoryTitle: {
-			fontSize: 10,
+			fontSize: 12,
 			textAlign: 'center',
 			fontFamily: theme.fonts.semibold.fontFamily,
 			color: '#fff',

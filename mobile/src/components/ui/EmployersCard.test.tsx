@@ -12,7 +12,7 @@ jest.mock('@/src/hooks/useTheme', () => ({
 				colorIconInput: '#666666',
 			},
 			fonts: {
-				bold: { fontFamily: 'Poppins-Bold' },
+				semibold: { fontFamily: 'Poppins-SemiBold' },
 				regular: { fontFamily: 'Poppins-Regular' },
 			},
 		},
@@ -32,84 +32,88 @@ describe('EmployerCard', () => {
 		role: 'Designer',
 	}
 
-	it('should render correctly with all data', () => {
-		const { getByText } = render(<EmployerCard data={mockData} />)
+	it('should render correctly with all data', async () => {
+		const { getByText } = await render(<EmployerCard data={mockData} />)
 
 		expect(getByText('João Silva')).toBeTruthy()
 		expect(getByText('Desenvolvedor')).toBeTruthy()
 	})
 
-	it('should render with default image when no image is provided', () => {
-		const { getByText } = render(<EmployerCard data={mockDataWithoutImage} />)
+	it('should render with default image when no image is provided', async () => {
+		const { getByText } = await render(
+			<EmployerCard data={mockDataWithoutImage} />,
+		)
 
 		expect(getByText('Maria Santos')).toBeTruthy()
 		expect(getByText('Designer')).toBeTruthy()
 	})
 
-	it('should render the full name correctly', () => {
-		const { getByText } = render(<EmployerCard data={mockData} />)
+	it('should render the full name correctly', async () => {
+		const { getByText } = await render(<EmployerCard data={mockData} />)
 
 		const nameElement = getByText('João Silva')
 		expect(nameElement).toBeTruthy()
 	})
 
-	it('should render the role correctly', () => {
-		const { getByText } = render(<EmployerCard data={mockData} />)
+	it('should render the role correctly', async () => {
+		const { getByText } = await render(<EmployerCard data={mockData} />)
 
 		const roleElement = getByText('Desenvolvedor')
 		expect(roleElement).toBeTruthy()
 	})
 
-	it('should have the correct component structure', () => {
-		const { getByText } = render(<EmployerCard data={mockData} />)
+	it('should have the correct component structure', async () => {
+		const { getByText } = await render(<EmployerCard data={mockData} />)
 
 		// Check if main elements are present
 		expect(getByText('João Silva')).toBeTruthy()
 		expect(getByText('Desenvolvedor')).toBeTruthy()
 	})
 
-	it('should render with empty data without breaking', () => {
+	it('should render with empty data without breaking', async () => {
 		const emptyData = {
 			firstname: '',
 			lastname: '',
 			role: '',
 		}
 
-		const { getAllByText } = render(<EmployerCard data={emptyData} />)
+		const { getAllByText } = await render(<EmployerCard data={emptyData} />)
 
 		// Should render even with empty data
 		const emptyElements = getAllByText('')
 		expect(emptyElements.length).toBeGreaterThan(0)
 	})
 
-	it('should render with only a first name', () => {
+	it('should render with only a first name', async () => {
 		const singleNameData = {
 			firstname: 'Ana',
 			lastname: '',
 			role: 'Analyst',
 		}
 
-		const { getByText } = render(<EmployerCard data={singleNameData} />)
+		const { getByText } = await render(<EmployerCard data={singleNameData} />)
 
 		expect(getByText('Ana ')).toBeTruthy()
 		expect(getByText('Analyst')).toBeTruthy()
 	})
 
-	it('should render with a name that has multiple words', () => {
+	it('should render with a name that has multiple words', async () => {
 		const multiWordNameData = {
 			firstname: 'João Pedro',
 			lastname: 'Silva Santos',
 			role: 'Manager',
 		}
 
-		const { getByText } = render(<EmployerCard data={multiWordNameData} />)
+		const { getByText } = await render(
+			<EmployerCard data={multiWordNameData} />,
+		)
 
 		expect(getByText('João Pedro Silva Santos')).toBeTruthy()
 		expect(getByText('Manager')).toBeTruthy()
 	})
 
-	it('should apply correct styles based on the theme', () => {
-		const { getByText } = render(<EmployerCard data={mockData} />)
+	it('should apply correct styles based on the theme', async () => {
+		const { getByText } = await render(<EmployerCard data={mockData} />)
 
 		const nameElement = getByText('João Silva')
 		const roleElement = getByText('Desenvolvedor')
@@ -119,23 +123,25 @@ describe('EmployerCard', () => {
 		expect(roleElement).toBeTruthy()
 	})
 
-	it('should be rendered as TouchableOpacity', () => {
-		const { getByText } = render(<EmployerCard data={mockData} />)
+	it('should be rendered as TouchableOpacity', async () => {
+		const { getByText } = await render(<EmployerCard data={mockData} />)
 
 		// Check if the component renders correctly
 		expect(getByText('João Silva')).toBeTruthy()
 		expect(getByText('Desenvolvedor')).toBeTruthy()
 	})
 
-	it('should generate the default avatar URL correctly when no image is provided', () => {
-		const { getByText } = render(<EmployerCard data={mockDataWithoutImage} />)
+	it('should generate the default avatar URL correctly when no image is provided', async () => {
+		const { getByText } = await render(
+			<EmployerCard data={mockDataWithoutImage} />,
+		)
 
 		// Check if the component renders correctly with default avatar
 		expect(getByText('Maria Santos')).toBeTruthy()
 		expect(getByText('Designer')).toBeTruthy()
 	})
 
-	it('should handle undefined data without breaking', () => {
+	it('should handle undefined data without breaking', async () => {
 		const undefinedData = {
 			firstname: undefined,
 			lastname: undefined,
@@ -143,12 +149,12 @@ describe('EmployerCard', () => {
 		}
 
 		// Should not throw error
-		expect(() => {
-			render(<EmployerCard data={undefinedData} />)
-		}).not.toThrow()
+		await expect(
+			render(<EmployerCard data={undefinedData} />),
+		).resolves.toBeTruthy()
 	})
 
-	it('should handle null data without breaking', () => {
+	it('should handle null data without breaking', async () => {
 		const nullData = {
 			firstname: null,
 			lastname: null,
@@ -156,8 +162,6 @@ describe('EmployerCard', () => {
 		}
 
 		// Should not throw error
-		expect(() => {
-			render(<EmployerCard data={nullData} />)
-		}).not.toThrow()
+		await expect(render(<EmployerCard data={nullData} />)).resolves.toBeTruthy()
 	})
 })

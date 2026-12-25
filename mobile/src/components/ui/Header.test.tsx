@@ -2,7 +2,7 @@ import React from 'react'
 import { render, waitFor } from '@/src/test-utils'
 import Header from './Header'
 
-jest.mock('@clerk/clerk-expo', () => ({
+jest.mock('@clerk/expo', () => ({
 	useUser: () => ({
 		user: {
 			firstName: 'José',
@@ -13,16 +13,13 @@ jest.mock('@clerk/clerk-expo', () => ({
 
 jest.mock('expo-router', () => ({
 	useRouter: () => ({ push: jest.fn() }),
-	Link: ({ children }: any) => <>{children}</>,
 }))
 
-jest.mock('react-native-fast-image', () => {
-	const FastImage = () => null
-	FastImage.resizeMode = {
-		cover: 'cover',
-	}
-	return FastImage
-})
+jest.mock('expo-image', () => ({ Image: 'Image' }))
+
+jest.mock('react-native-safe-area-context', () => ({
+	useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+}))
 
 jest.mock('expo-location', () => ({
 	requestForegroundPermissionsAsync: jest
@@ -38,7 +35,7 @@ jest.mock('expo-location', () => ({
 
 describe('Header', () => {
 	it('deve renderizar o nome do usuário e a localização', async () => {
-		const { getByText } = render(<Header />)
+		const { getByText } = await render(<Header />)
 		await waitFor(() => {
 			expect(getByText('Olá, José')).toBeTruthy()
 			expect(getByText('Luanda, AO')).toBeTruthy()

@@ -1,6 +1,6 @@
 /* eslint-disable react-native/no-color-literals */
 import * as React from 'react'
-import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native'
+import { View, Text, Image, StyleSheet } from 'react-native'
 import { FontSize } from '../../constants/FontSize'
 import { useTheme } from '@/src/hooks/useTheme'
 import { Theme } from '@/src/types/theme'
@@ -17,13 +17,13 @@ const EmployerCard: React.FC<EmployerCardProps> = ({ data }) => {
 		data.image ||
 		`https://ui-avatars.com/api/?name=${name.split(' ')[0]}+${name.split(' ')[name.split(' ').length - 1]}&background=0D8ABC&color=fff`
 	return (
-		<TouchableOpacity activeOpacity={0.8} style={[styles.container]}>
+		<View style={styles.container}>
 			<View style={[styles.imageContainer]}>
 				<Image source={{ uri: image }} style={styles.image} />
 			</View>
 			<Text style={styles.name}>{name}</Text>
 			<Text style={styles.role}>{data.role}</Text>
-		</TouchableOpacity>
+		</View>
 	)
 }
 
@@ -31,10 +31,10 @@ const makeStyles = (theme: Theme) =>
 	StyleSheet.create({
 		container: {
 			alignItems: 'center',
-			width: 90,
-			height: '100%',
-			paddingVertical: 10,
-			borderRadius: 22,
+			width: 112,
+			paddingVertical: 14,
+			paddingHorizontal: 8,
+			borderRadius: 16,
 			borderWidth: 1,
 			backgroundColor: theme.colors.ImputBackgroundColors,
 			borderColor: theme.colors.tint,
@@ -55,7 +55,7 @@ const makeStyles = (theme: Theme) =>
 			fontSize: FontSize.xsB,
 			marginBottom: 2,
 			textAlign: 'center',
-			fontFamily: theme.fonts.bold.fontFamily,
+			fontFamily: theme.fonts.semibold.fontFamily,
 			color: theme.colors.text,
 		},
 		role: {

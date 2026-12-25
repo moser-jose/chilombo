@@ -1,34 +1,22 @@
-import { StyleSheet, ScrollView } from 'react-native'
-
-import { Text, View } from '@/src/components/Themed'
-import { useTheme } from '@/src/hooks/useTheme'
-import { Theme } from '@/src/types/theme'
+import { FlatList, StyleSheet } from 'react-native'
+import CompletedServiceCard from '@/src/components/ui/CompletedServiceCard'
+import { completedServices } from '@/src/constants/services'
 
 export default function ServicesScreen() {
-	const { theme } = useTheme()
-	const styles = useStyles(theme)
 	return (
-		<View style={styles.container}>
-			<Text style={styles.title}>Em desenvolvimento</Text>
-		</View>
+		<FlatList
+			contentInsetAdjustmentBehavior="automatic"
+			contentContainerStyle={styles.content}
+			data={completedServices}
+			keyExtractor={item => item.id.toString()}
+			renderItem={({ item }) => (
+				<CompletedServiceCard data={item} style={styles.card} />
+			)}
+		/>
 	)
 }
 
-const useStyles = (theme: Theme) =>
-	StyleSheet.create({
-		container: {
-			flex: 1,
-			alignItems: 'center',
-			justifyContent: 'center',
-		},
-		title: {
-			fontSize: 20,
-			color: theme.colors.text,
-			fontFamily: theme.fonts.bold.fontFamily,
-		},
-		separator: {
-			marginVertical: 30,
-			height: 1,
-			width: '80%',
-		},
-	})
+const styles = StyleSheet.create({
+	content: { padding: 16, gap: 8 },
+	card: { width: '100%' },
+})

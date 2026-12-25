@@ -11,7 +11,7 @@ import {
 } from 'react-native'
 import { FontSize } from '../../constants/FontSize'
 import { Ionicons } from '@expo/vector-icons'
-import FastImage from 'react-native-fast-image'
+import { Image } from 'expo-image'
 import { router } from 'expo-router'
 import Star from './Star'
 import { useTheme } from '@/src/hooks/useTheme'
@@ -50,10 +50,10 @@ const CompletedServiceCard: React.FC<CompletedServiceCardProps> = ({
 				style={[styles.imageContainer, styleContainer]}
 				testID="image-container"
 			>
-				<FastImage
+				<Image
 					source={{ uri: data.image }}
 					style={styles.image}
-					resizeMode={FastImage.resizeMode.cover}
+					contentFit="cover"
 				/>
 				<Star rating={data.stars} style={styles.starContainer} />
 			</View>
@@ -81,30 +81,30 @@ const CompletedServiceCard: React.FC<CompletedServiceCardProps> = ({
 					</View>
 					<View style={styles.imageContainerLike}>
 						<View style={styles.imageLikeView}>
-							<FastImage
+							<Image
 								source={{
 									uri: 'https://randomuser.me/api/portraits/men/5.jpg',
 								}}
 								style={styles.likesImage}
-								resizeMode={FastImage.resizeMode.cover}
+								contentFit="cover"
 							/>
 						</View>
 						<View style={styles.imageLikeView}>
-							<FastImage
+							<Image
 								source={{
 									uri: 'https://randomuser.me/api/portraits/men/6.jpg',
 								}}
 								style={styles.likesImage}
-								resizeMode={FastImage.resizeMode.cover}
+								contentFit="cover"
 							/>
 						</View>
 						<View style={styles.imageLikeView}>
-							<FastImage
+							<Image
 								source={{
 									uri: 'https://randomuser.me/api/portraits/men/7.jpg',
 								}}
 								style={styles.likesImage}
-								resizeMode={FastImage.resizeMode.cover}
+								contentFit="cover"
 							/>
 						</View>
 					</View>
@@ -130,20 +130,6 @@ const makeStyles = (theme: any) =>
 			elevation: 3,
 			marginBottom: 10,
 		},
-		headerContainerTopStar: {
-			borderRadius: 14,
-			flexDirection: 'row',
-			alignItems: 'center',
-			justifyContent: 'center',
-			backgroundColor: 'rgba(255, 255, 255, 0.2)',
-			borderWidth: 1,
-			borderColor: 'rgba(255, 255, 255, 0.4)',
-			paddingVertical: 2,
-			paddingHorizontal: 4,
-			position: 'absolute',
-			top: 10,
-			right: 10,
-		},
 		imageContainer: {
 			position: 'relative',
 			width: '100%',
@@ -168,7 +154,7 @@ const makeStyles = (theme: any) =>
 			padding: 12,
 		},
 		title: {
-			fontSize: theme.size.base,
+			fontSize: theme.size.sm,
 			fontFamily: theme.fonts.semibold.fontFamily,
 			marginBottom: 1,
 			color: theme.colors.text,

@@ -11,31 +11,11 @@ jest.mock('expo-router', () => ({
 	},
 }))
 
-// Mock react-native-fast-image
-jest.mock('react-native-fast-image', () => {
-	const React = require('react')
-	const { View } = require('react-native')
-	const FastImage = React.forwardRef((props: any, ref: any) => (
-		<View ref={ref} {...props} />
-	))
-	FastImage.resizeMode = {
-		cover: 'cover',
-		contain: 'contain',
-		stretch: 'stretch',
-		center: 'center',
-	}
-	return {
-		__esModule: true,
-		default: FastImage,
-		resizeMode: FastImage.resizeMode,
-	}
-})
+// Mock expo-image
+jest.mock('expo-image', () => ({ Image: 'Image' }))
 
-// Mock react-native-linear-gradient
-jest.mock('react-native-linear-gradient', () => {
-	const { View } = require('react-native')
-	return View
-})
+// Mock expo-linear-gradient
+jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'LinearGradient' }))
 
 // Mock @expo/vector-icons
 jest.mock('@expo/vector-icons', () => ({
@@ -83,6 +63,7 @@ const mockTheme: Theme = {
 		black: '#000000',
 		disabled: '#C7C7CC',
 		error: '#FF3B30',
+		onPrimary: '#0D0D12',
 	},
 	fonts: {
 		light: { fontFamily: 'System', fontWeight: '300' },
@@ -142,8 +123,8 @@ describe('ServicesCompleted', () => {
 		jest.clearAllMocks()
 	})
 
-	it('renders correctly with services data', () => {
-		const { getByTestId, getAllByTestId } = renderWithTheme(
+	it('renders correctly with services data', async () => {
+		const { getByTestId, getAllByTestId } = await renderWithTheme(
 			<ServicesCompleted services={mockServices} />,
 		)
 
@@ -151,8 +132,8 @@ describe('ServicesCompleted', () => {
 		expect(getAllByTestId('service-item')).toHaveLength(3)
 	})
 
-	it('renders empty state when no services provided', () => {
-		const { getByTestId, queryAllByTestId } = renderWithTheme(
+	it('renders empty state when no services provided', async () => {
+		const { getByTestId, queryAllByTestId } = await renderWithTheme(
 			<ServicesCompleted services={[]} />,
 		)
 
@@ -160,8 +141,8 @@ describe('ServicesCompleted', () => {
 		expect(queryAllByTestId('service-item')).toHaveLength(0)
 	})
 
-	it('displays correct comment count for each service', () => {
-		const { getByText } = renderWithTheme(
+	it('displays correct comment count for each service', async () => {
+		const { getByText } = await renderWithTheme(
 			<ServicesCompleted services={mockServices} />,
 		)
 
@@ -173,8 +154,8 @@ describe('ServicesCompleted', () => {
 		expect(getByText('1')).toBeTruthy()
 	})
 
-	it('displays location information for each service', () => {
-		const { getAllByText } = renderWithTheme(
+	it('displays location information for each service', async () => {
+		const { getAllByText } = await renderWithTheme(
 			<ServicesCompleted services={mockServices} />,
 		)
 
@@ -183,14 +164,14 @@ describe('ServicesCompleted', () => {
 	})
 
 	it('navigates to service details when service item is pressed', async () => {
-		const { getAllByTestId } = renderWithTheme(
+		const { getAllByTestId } = await renderWithTheme(
 			<ServicesCompleted services={mockServices} />,
 		)
 
 		const serviceItems = getAllByTestId('service-item')
 		const firstService = serviceItems[0]
 
-		fireEvent.press(firstService)
+		await fireEvent.press(firstService)
 
 		await waitFor(() => {
 			expect(router.push).toHaveBeenCalledWith({
@@ -204,7 +185,7 @@ describe('ServicesCompleted', () => {
 		})
 	})
 
-	it('handles service with null image gracefully', () => {
+	it('handles service with null image gracefully', async () => {
 		const serviceWithNullImage = [
 			{
 				id: 1,
@@ -214,7 +195,7 @@ describe('ServicesCompleted', () => {
 			},
 		]
 
-		const { getByTestId } = renderWithTheme(
+		const { getByTestId } = await renderWithTheme(
 			<ServicesCompleted services={serviceWithNullImage} />,
 		)
 
@@ -222,7 +203,7 @@ describe('ServicesCompleted', () => {
 		expect(getByTestId('service-item')).toBeTruthy()
 	})
 
-	it('handles service with undefined image gracefully', () => {
+	it('handles service with undefined image gracefully', async () => {
 		const serviceWithUndefinedImage = [
 			{
 				id: 1,
@@ -232,7 +213,7 @@ describe('ServicesCompleted', () => {
 			},
 		]
 
-		const { getByTestId } = renderWithTheme(
+		const { getByTestId } = await renderWithTheme(
 			<ServicesCompleted services={serviceWithUndefinedImage} />,
 		)
 
@@ -240,7 +221,7 @@ describe('ServicesCompleted', () => {
 		expect(getByTestId('service-item')).toBeTruthy()
 	})
 
-	it('handles service with undefined comments array', () => {
+	it('handles service with undefined comments array', async () => {
 		const serviceWithUndefinedComments = [
 			{
 				id: 1,
@@ -250,7 +231,7 @@ describe('ServicesCompleted', () => {
 			},
 		]
 
-		const { getByText } = renderWithTheme(
+		const { getByText } = await renderWithTheme(
 			<ServicesCompleted services={serviceWithUndefinedComments} />,
 		)
 
@@ -258,7 +239,7 @@ describe('ServicesCompleted', () => {
 		expect(getByText('0')).toBeTruthy()
 	})
 
-	it('handles service with null comments array', () => {
+	it('handles service with null comments array', async () => {
 		const serviceWithNullComments = [
 			{
 				id: 1,
@@ -268,7 +249,7 @@ describe('ServicesCompleted', () => {
 			},
 		]
 
-		const { getByText } = renderWithTheme(
+		const { getByText } = await renderWithTheme(
 			<ServicesCompleted services={serviceWithNullComments} />,
 		)
 
@@ -276,8 +257,8 @@ describe('ServicesCompleted', () => {
 		expect(getByText('0')).toBeTruthy()
 	})
 
-	it('applies correct styling to service items', () => {
-		const { getAllByTestId } = renderWithTheme(
+	it('applies correct styling to service items', async () => {
+		const { getAllByTestId } = await renderWithTheme(
 			<ServicesCompleted services={mockServices} />,
 		)
 
@@ -288,8 +269,8 @@ describe('ServicesCompleted', () => {
 		})
 	})
 
-	it('renders comment containers with correct styling', () => {
-		const { getAllByTestId } = renderWithTheme(
+	it('renders comment containers with correct styling', async () => {
+		const { getAllByTestId } = await renderWithTheme(
 			<ServicesCompleted services={mockServices} />,
 		)
 
@@ -297,7 +278,7 @@ describe('ServicesCompleted', () => {
 		expect(commentContainers).toHaveLength(3)
 	})
 
-	it('handles multiple services with different data structures', () => {
+	it('handles multiple services with different data structures', async () => {
 		const mixedServices = [
 			{
 				id: 1,
@@ -319,7 +300,7 @@ describe('ServicesCompleted', () => {
 			},
 		]
 
-		const { getAllByTestId, getAllByText } = renderWithTheme(
+		const { getAllByTestId, getAllByText } = await renderWithTheme(
 			<ServicesCompleted services={mixedServices} />,
 		)
 

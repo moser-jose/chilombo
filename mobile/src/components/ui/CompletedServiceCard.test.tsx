@@ -9,22 +9,13 @@ jest.mock('expo-router', () => ({
 	},
 }))
 
-// Mock react-native-fast-image
-jest.mock('react-native-fast-image', () => {
-	const FastImage = ({ source, style, resizeMode }: any) => {
+// Mock expo-image
+jest.mock('expo-image', () => ({
+	Image: (props: any) => {
 		const React = require('react')
-		return React.createElement('Image', {
-			source,
-			style,
-			resizeMode,
-			testID: 'fast-image',
-		})
-	}
-	FastImage.resizeMode = {
-		cover: 'cover',
-	}
-	return FastImage
-})
+		return React.createElement('Image', { ...props, testID: 'expo-image' })
+	},
+}))
 
 // Mock @expo/vector-icons
 jest.mock('@expo/vector-icons', () => ({
@@ -41,7 +32,7 @@ jest.mock('@expo/vector-icons', () => ({
 jest.mock('./Star', () => {
 	const Star = ({ rating, style, testID }: any) => {
 		const React = require('react')
-		return React.createElement('View', {
+		return React.createElement('Text', {
 			testID: testID || 'star-component',
 			style,
 			children: `Star-${rating}`,
@@ -70,8 +61,8 @@ describe('CompletedServiceCard', () => {
 	})
 
 	describe('Rendering', () => {
-		it('should render the card with all correct data', () => {
-			const { getByText, getAllByTestId, getByTestId } = render(
+		it('should render the card with all correct data', async () => {
+			const { getByText, getAllByTestId, getByTestId } = await render(
 				<CompletedServiceCard {...defaultProps} />,
 			)
 
@@ -81,35 +72,41 @@ describe('CompletedServiceCard', () => {
 			).toBeTruthy()
 			expect(getByText('Rua das Flores, 123 - Luanda')).toBeTruthy()
 			expect(getByText('25')).toBeTruthy()
-			expect(getAllByTestId('fast-image').length).toBeGreaterThan(0)
+			expect(getAllByTestId('expo-image').length).toBeGreaterThan(0)
 			expect(getByTestId('star-component')).toBeTruthy()
 		})
 
-		it('should render the location icon', () => {
-			const { getByTestId } = render(<CompletedServiceCard {...defaultProps} />)
+		it('should render the location icon', async () => {
+			const { getByTestId } = await render(
+				<CompletedServiceCard {...defaultProps} />,
+			)
 			expect(getByTestId('icon-location-outline')).toBeTruthy()
 		})
 
-		it('should render the heart icon', () => {
-			const { getByTestId } = render(<CompletedServiceCard {...defaultProps} />)
+		it('should render the heart icon', async () => {
+			const { getByTestId } = await render(
+				<CompletedServiceCard {...defaultProps} />,
+			)
 			expect(getByTestId('icon-heart')).toBeTruthy()
 		})
 
-		it('should render the like images', () => {
-			const { getAllByTestId } = render(
+		it('should render the like images', async () => {
+			const { getAllByTestId } = await render(
 				<CompletedServiceCard {...defaultProps} />,
 			)
-			const images = getAllByTestId('fast-image')
+			const images = getAllByTestId('expo-image')
 			expect(images.length).toBeGreaterThan(1) // Main image + like images
 		})
 	})
 
 	describe('Interactions', () => {
 		it('should navigate to the details page when pressed', async () => {
-			const { getByTestId } = render(<CompletedServiceCard {...defaultProps} />)
+			const { getByTestId } = await render(
+				<CompletedServiceCard {...defaultProps} />,
+			)
 			const card = getByTestId('touchable-opacity')
 
-			fireEvent.press(card)
+			await fireEvent.press(card)
 
 			await waitFor(() => {
 				const { router } = require('expo-router')
@@ -121,12 +118,12 @@ describe('CompletedServiceCard', () => {
 		})
 
 		it('should include the origin parameter in navigation when provided', async () => {
-			const { getByTestId } = render(
+			const { getByTestId } = await render(
 				<CompletedServiceCard {...defaultProps} origin="home" />,
 			)
 			const card = getByTestId('touchable-opacity')
 
-			fireEvent.press(card)
+			await fireEvent.press(card)
 
 			await waitFor(() => {
 				const { router } = require('expo-router')
@@ -139,18 +136,18 @@ describe('CompletedServiceCard', () => {
 	})
 
 	describe('Props and Customization', () => {
-		it('should apply custom styles when provided', () => {
+		it('should apply custom styles when provided', async () => {
 			const customStyle = { backgroundColor: 'red' }
-			const { getByTestId } = render(
+			const { getByTestId } = await render(
 				<CompletedServiceCard {...defaultProps} style={customStyle} />,
 			)
 			const card = getByTestId('touchable-opacity')
 			expect(card.props.style).toMatchObject(customStyle)
 		})
 
-		it('should apply custom styleContainer', () => {
+		it('should apply custom styleContainer', async () => {
 			const customContainerStyle = { height: 200 }
-			const { getByTestId } = render(
+			const { getByTestId } = await render(
 				<CompletedServiceCard
 					{...defaultProps}
 					styleContainer={customContainerStyle}
@@ -160,9 +157,9 @@ describe('CompletedServiceCard', () => {
 			expect(imageContainer.props.style).toContain(customContainerStyle)
 		})
 
-		it('should apply custom styleTitle', () => {
+		it('should apply custom styleTitle', async () => {
 			const customTitleStyle = { fontSize: 20 }
-			const { getByText } = render(
+			const { getByText } = await render(
 				<CompletedServiceCard
 					{...defaultProps}
 					styleTitle={customTitleStyle}
@@ -174,7 +171,7 @@ describe('CompletedServiceCard', () => {
 	})
 
 	describe('Edge Cases', () => {
-		it('should handle empty or undefined data', () => {
+		it('should handle empty or undefined data', async () => {
 			const emptyData = {
 				id: '',
 				title: '',
@@ -185,7 +182,7 @@ describe('CompletedServiceCard', () => {
 				likes: 0,
 			}
 
-			const { getAllByText, getByText } = render(
+			const { getAllByText, getByText } = await render(
 				<CompletedServiceCard data={emptyData} />,
 			)
 
@@ -193,14 +190,14 @@ describe('CompletedServiceCard', () => {
 			expect(getByText('0')).toBeTruthy() // Zero likes
 		})
 
-		it('should handle long text in the title', () => {
+		it('should handle long text in the title', async () => {
 			const longTitleData = {
 				...mockData,
 				title:
 					'Este é um título muito longo que deve ser truncado com numberOfLines={1}',
 			}
 
-			const { getByText } = render(
+			const { getByText } = await render(
 				<CompletedServiceCard data={longTitleData} />,
 			)
 
@@ -208,14 +205,14 @@ describe('CompletedServiceCard', () => {
 			expect(title.props.numberOfLines).toBe(1)
 		})
 
-		it('should handle long description', () => {
+		it('should handle long description', async () => {
 			const longDescriptionData = {
 				...mockData,
 				description:
 					'Este é um texto de descrição muito longo que deve ser truncado com numberOfLines={2} para evitar que o card fique muito alto',
 			}
 
-			const { getByText } = render(
+			const { getByText } = await render(
 				<CompletedServiceCard data={longDescriptionData} />,
 			)
 
@@ -223,14 +220,14 @@ describe('CompletedServiceCard', () => {
 			expect(description.props.numberOfLines).toBe(2)
 		})
 
-		it('should handle long address', () => {
+		it('should handle long address', async () => {
 			const longAddressData = {
 				...mockData,
 				address:
 					'Este é um endereço muito longo que deve ser truncado com numberOfLines={1}',
 			}
 
-			const { getByText } = render(
+			const { getByText } = await render(
 				<CompletedServiceCard data={longAddressData} />,
 			)
 
@@ -240,8 +237,10 @@ describe('CompletedServiceCard', () => {
 	})
 
 	describe('Accessibility', () => {
-		it('should have activeOpacity set', () => {
-			const { getByTestId } = render(<CompletedServiceCard {...defaultProps} />)
+		it('should have activeOpacity set', async () => {
+			const { getByTestId } = await render(
+				<CompletedServiceCard {...defaultProps} />,
+			)
 			const card = getByTestId('touchable-opacity')
 			// Checks if the TouchableOpacity component is rendered
 			expect(card).toBeTruthy()
@@ -249,8 +248,10 @@ describe('CompletedServiceCard', () => {
 	})
 
 	describe('Integration with Star Component', () => {
-		it('should pass the correct rating to the Star component', () => {
-			const { getByTestId } = render(<CompletedServiceCard {...defaultProps} />)
+		it('should pass the correct rating to the Star component', async () => {
+			const { getByTestId } = await render(
+				<CompletedServiceCard {...defaultProps} />,
+			)
 			const starComponent = getByTestId('star-component')
 			expect(starComponent.props.children).toBe('Star-4.5')
 		})

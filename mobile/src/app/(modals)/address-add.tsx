@@ -16,9 +16,7 @@ import { TouchableOpacity, TextInput } from '@/src/components/Themed'
 import { Theme } from '@/src/types/theme'
 import { Address } from '@/src/types/address'
 import { useAddressesStore } from '@/src/hooks/useAddresses'
-import { useKeyboardNavigation } from '@/src/hooks/useKeyboardNavigation'
 import { useShallow } from 'zustand/react/shallow'
-import { useThemeStore } from '@/src/store/store'
 const { height } = Dimensions.get('window')
 export default function AddressAdd() {
 	const [title, setTitle] = useState('')
@@ -37,11 +35,7 @@ export default function AddressAdd() {
 	const [addressType, setAddressType] = useState<'street' | 'centrality'>(
 		'street',
 	)
-	const { theme } = useThemeStore(
-		useShallow(state => ({
-			theme: state.theme,
-		})),
-	)
+	const { theme } = useTheme()
 
 	const styles = useStyles(theme as Theme)
 
@@ -51,8 +45,6 @@ export default function AddressAdd() {
 			addAddress: state.addAddress,
 		})),
 	)
-
-	const { focusNextInput } = useKeyboardNavigation()
 
 	const handleSaveAddress = async () => {
 		// Validação básica
@@ -159,13 +151,14 @@ export default function AddressAdd() {
 			<View style={styles.container}>
 				<KeyboardAvoidingView
 					style={styles.keyboardAvoidingView}
-					behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-					keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+					behavior={Platform.OS === 'ios' ? undefined : 'height'}
+					keyboardVerticalOffset={20}
 				>
 					<ScrollView
 						style={styles.scrollView}
 						showsVerticalScrollIndicator={false}
 						keyboardShouldPersistTaps="handled"
+						automaticallyAdjustKeyboardInsets
 						contentContainerStyle={styles.scrollContent}
 						contentInsetAdjustmentBehavior="automatic"
 					>
@@ -179,8 +172,6 @@ export default function AddressAdd() {
 								icon="home-outline"
 								value={title}
 								onChangeText={setTitle}
-								onSubmitEditing={() => focusNextInput('title')}
-								returnKeyType="next"
 								style={styles.input}
 							/>
 
@@ -281,8 +272,6 @@ export default function AddressAdd() {
 										icon="map-outline"
 										value={street}
 										onChangeText={setStreet}
-										onSubmitEditing={() => focusNextInput('street')}
-										returnKeyType="next"
 										style={styles.input}
 									/>
 
@@ -295,8 +284,6 @@ export default function AddressAdd() {
 												icon="pricetag-outline"
 												value={number}
 												onChangeText={setNumber}
-												onSubmitEditing={() => focusNextInput('number')}
-												returnKeyType="next"
 											/>
 										</View>
 										<View style={styles.halfInput}>
@@ -381,8 +368,6 @@ export default function AddressAdd() {
 								icon="location-outline"
 								value={neighborhood}
 								onChangeText={setNeighborhood}
-								onSubmitEditing={() => focusNextInput('neighborhood')}
-								returnKeyType="next"
 								style={styles.input}
 							/>
 
@@ -393,8 +378,6 @@ export default function AddressAdd() {
 								icon="location-outline"
 								value={commune}
 								onChangeText={setCommune}
-								onSubmitEditing={() => focusNextInput('commune')}
-								returnKeyType="next"
 								style={styles.input}
 							/>
 
@@ -407,8 +390,6 @@ export default function AddressAdd() {
 										icon="location-outline"
 										value={city}
 										onChangeText={setCity}
-										onSubmitEditing={() => focusNextInput('city')}
-										returnKeyType="next"
 									/>
 								</View>
 								<View style={styles.halfInput}>
@@ -419,8 +400,6 @@ export default function AddressAdd() {
 										icon="location-outline"
 										value={state}
 										onChangeText={setState}
-										onSubmitEditing={() => focusNextInput('state')}
-										returnKeyType="next"
 									/>
 								</View>
 							</View>
@@ -433,8 +412,6 @@ export default function AddressAdd() {
 								value={zipCode}
 								onChangeText={setZipCode}
 								onSubmitEditing={handleSaveAddress}
-								returnKeyType="done"
-								blurOnSubmit={true}
 								style={styles.input}
 							/>
 
@@ -487,7 +464,7 @@ export default function AddressAdd() {
 									<Ionicons
 										name="hourglass-outline"
 										size={20}
-										color="#fff"
+										color={theme.colors.onPrimary}
 										accessible={false}
 									/>
 									<Text style={styles.saveButtonText} accessible={false}>
@@ -499,9 +476,6 @@ export default function AddressAdd() {
 									Adicionar Endereço
 								</Text>
 							)}
-							<Text style={styles.saveButtonText} accessible={false}>
-								Adicionar Endereço
-							</Text>
 						</TouchableOpacity>
 					</View>
 				</View>
@@ -632,6 +606,6 @@ const useStyles = (theme: Theme) =>
 		saveButtonText: {
 			fontSize: theme.size.xsB,
 			fontFamily: theme.fonts.medium.fontFamily,
-			color: '#fff',
+			color: theme.colors.onPrimary,
 		},
 	})

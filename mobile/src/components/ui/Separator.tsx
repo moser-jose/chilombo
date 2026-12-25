@@ -9,7 +9,6 @@ import {
 } from 'react-native'
 import { FontSize } from '../../constants/FontSize'
 import { Ionicons } from '@expo/vector-icons'
-import Colors from '@/src/constants/Theme'
 import { Text } from '@/src/components/Themed'
 import { useTheme } from '@/src/hooks/useTheme'
 import { Theme } from '@/src/types/theme'
@@ -26,25 +25,25 @@ export const Separator = ({ onPress, text, style, more }: SeparatorProps) => {
 	const styles = makeStyles(theme)
 	return (
 		<View style={[styles.container, style]}>
-			<View style={styles.separator} />
 			<View style={styles.textContainer}>
 				<Text style={styles.text}>{text}</Text>
-				<TouchableOpacity
-					activeOpacity={0.8}
-					onPress={onPress}
-					style={styles.vermais}
-				>
-					{more && (
-						<>
-							<Text style={styles.vermaisText}>Ver mais</Text>
-							<Ionicons
-								name="chevron-forward-outline"
-								size={18}
-								color={theme.colors.text}
-							/>
-						</>
-					)}
-				</TouchableOpacity>
+				{more && (
+					<TouchableOpacity
+						activeOpacity={0.8}
+						onPress={onPress}
+						hitSlop={12}
+						accessibilityRole="button"
+						accessibilityLabel={`Ver mais: ${text}`}
+						style={styles.vermais}
+					>
+						<Text style={styles.vermaisText}>Ver mais</Text>
+						<Ionicons
+							name="chevron-forward-outline"
+							size={16}
+							color={theme.colors.primary}
+						/>
+					</TouchableOpacity>
+				)}
 			</View>
 		</View>
 	)
@@ -52,18 +51,11 @@ export const Separator = ({ onPress, text, style, more }: SeparatorProps) => {
 const makeStyles = (theme: Theme) =>
 	StyleSheet.create({
 		container: {
-			flex: 1,
 			flexDirection: 'row',
 			alignItems: 'center',
 			marginHorizontal: 16,
-			marginVertical: 18,
-		},
-		separator: {
-			width: 5,
-			height: 25,
-			backgroundColor: Colors.dark.colors.primary,
-			marginRight: 8,
-			borderRadius: 10,
+			marginTop: 28,
+			marginBottom: 14,
 		},
 		textContainer: {
 			flex: 1,
@@ -72,8 +64,8 @@ const makeStyles = (theme: Theme) =>
 			flexDirection: 'row',
 		},
 		text: {
-			fontSize: FontSize.base,
-			fontFamily: theme.fonts.bold.fontFamily,
+			fontSize: FontSize.smB,
+			fontFamily: theme.fonts.semibold.fontFamily,
 		},
 		vermais: {
 			flexDirection: 'row',
@@ -82,7 +74,7 @@ const makeStyles = (theme: Theme) =>
 		},
 		vermaisText: {
 			fontSize: FontSize.xsB,
-			fontFamily: theme.fonts.regular.fontFamily,
-			color: Colors.dark.colors.primary,
+			fontFamily: theme.fonts.medium.fontFamily,
+			color: theme.colors.primary,
 		},
 	})

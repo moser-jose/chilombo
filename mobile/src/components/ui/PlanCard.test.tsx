@@ -20,8 +20,8 @@ describe('PlanCard', () => {
 		jest.clearAllMocks()
 	})
 
-	it('renders correctly with all required props', () => {
-		const { getByText } = render(<PlanCard {...defaultProps} />)
+	it('renders correctly with all required props', async () => {
+		const { getByText } = await render(<PlanCard {...defaultProps} />)
 
 		expect(getByText('Plano Básico')).toBeTruthy()
 		expect(getByText('Plano ideal para pequenas limpezas')).toBeTruthy()
@@ -32,40 +32,40 @@ describe('PlanCard', () => {
 		expect(getByText('Começar Agora')).toBeTruthy()
 	})
 
-	it('renders tag when provided', () => {
+	it('renders tag when provided', async () => {
 		const propsWithTag = { ...defaultProps, tag: 'Popular' }
-		const { getByText } = render(<PlanCard {...propsWithTag} />)
+		const { getByText } = await render(<PlanCard {...propsWithTag} />)
 
 		expect(getByText('Popular')).toBeTruthy()
 	})
 
-	it('does not render tag when not provided', () => {
-		const { queryByText } = render(<PlanCard {...defaultProps} />)
+	it('does not render tag when not provided', async () => {
+		const { queryByText } = await render(<PlanCard {...defaultProps} />)
 
 		expect(queryByText('Popular')).toBeNull()
 	})
 
-	it('displays formatted price correctly', () => {
-		const { getByText } = render(<PlanCard {...defaultProps} />)
+	it('displays formatted price correctly', async () => {
+		const { getByText } = await render(<PlanCard {...defaultProps} />)
 
 		expect(formatKwanza(5000)).toBe('5.000,00')
 		expect(getByText('KZs')).toBeTruthy()
 	})
 
-	it('calls onPress when button is pressed', () => {
+	it('calls onPress when button is pressed', async () => {
 		const mockOnPress = jest.fn()
-		const { getByText } = render(
+		const { getByText } = await render(
 			<PlanCard {...defaultProps} onPress={mockOnPress} />,
 		)
 
 		const button = getByText('Começar Agora')
-		fireEvent.press(button)
+		await fireEvent.press(button)
 
 		expect(mockOnPress).toHaveBeenCalledTimes(1)
 	})
 
-	it('renders all activities with checkmark icons', () => {
-		const { getByText } = render(<PlanCard {...defaultProps} />)
+	it('renders all activities with checkmark icons', async () => {
+		const { getByText } = await render(<PlanCard {...defaultProps} />)
 
 		// Check that all activities are rendered
 		defaultProps.activities.forEach(activity => {
@@ -73,9 +73,9 @@ describe('PlanCard', () => {
 		})
 	})
 
-	it('handles empty activities array', () => {
+	it('handles empty activities array', async () => {
 		const propsWithNoActivities = { ...defaultProps, activities: [] }
-		const { getByText, queryByText } = render(
+		const { getByText, queryByText } = await render(
 			<PlanCard {...propsWithNoActivities} />,
 		)
 
@@ -83,32 +83,32 @@ describe('PlanCard', () => {
 		expect(queryByText('Limpeza geral da casa')).toBeNull()
 	})
 
-	it('handles different price values', () => {
+	it('handles different price values', async () => {
 		const highPriceProps = { ...defaultProps, price: 15000 }
-		const { getByText } = render(<PlanCard {...highPriceProps} />)
+		const { getByText } = await render(<PlanCard {...highPriceProps} />)
 
 		expect(getByText(formatKwanza(15000))).toBeTruthy()
 	})
 
-	it('renders with different themes', () => {
-		const { getByText, rerender } = render(<PlanCard {...defaultProps} />)
+	it('renders with different themes', async () => {
+		const { getByText, rerender } = await render(<PlanCard {...defaultProps} />)
 
 		// Test with light theme (default)
 		expect(getByText('Plano Básico')).toBeTruthy()
 
 		// Re-render to test theme switching (this would be handled by the theme context)
-		rerender(<PlanCard {...defaultProps} />)
+		await rerender(<PlanCard {...defaultProps} />)
 		expect(getByText('Plano Básico')).toBeTruthy()
 	})
 
-	it('displays correct button text and icon', () => {
-		const { getByText } = render(<PlanCard {...defaultProps} />)
+	it('displays correct button text and icon', async () => {
+		const { getByText } = await render(<PlanCard {...defaultProps} />)
 
 		const buttonText = getByText('Começar Agora')
 		expect(buttonText).toBeTruthy()
 	})
 
-	it('handles long text content gracefully', () => {
+	it('handles long text content gracefully', async () => {
 		const longTextProps = {
 			...defaultProps,
 			title:
@@ -121,7 +121,7 @@ describe('PlanCard', () => {
 			],
 		}
 
-		const { getByText } = render(<PlanCard {...longTextProps} />)
+		const { getByText } = await render(<PlanCard {...longTextProps} />)
 
 		expect(getByText(longTextProps.title)).toBeTruthy()
 		expect(getByText(longTextProps.description)).toBeTruthy()
@@ -130,8 +130,8 @@ describe('PlanCard', () => {
 		})
 	})
 
-	it('maintains accessibility features', () => {
-		const { getByText } = render(<PlanCard {...defaultProps} />)
+	it('maintains accessibility features', async () => {
+		const { getByText } = await render(<PlanCard {...defaultProps} />)
 
 		const button = getByText('Começar Agora')
 		expect(button).toBeTruthy()

@@ -1,12 +1,12 @@
 import { View, TextInput } from '@/src/components/Themed'
 import { useState, useEffect } from 'react'
 import { ActivityIndicator, Pressable, StyleSheet } from 'react-native'
-import { isClerkAPIResponseError, useClerk } from '@clerk/clerk-expo'
+import { isClerkAPIResponseError, useClerk } from '@clerk/expo'
 import { Text, TouchableOpacity } from '@/src/components/Themed'
 import { FontSize } from '@/src/constants/FontSize'
 import { router, Stack } from 'expo-router'
 import { useTheme } from '@/src/hooks/useTheme'
-import { ClerkAPIError } from '@clerk/types'
+import { ClerkAPIError } from '@clerk/expo/types'
 import { Ionicons } from '@expo/vector-icons'
 import { Theme } from '@/src/types/theme'
 
@@ -30,6 +30,7 @@ export default function ResetPassword() {
 	}, [pendingVerification, email])
 
 	const handleReset = async () => {
+		setErrors([])
 		setIsLoading(true)
 		try {
 			await client.signIn.create({
@@ -140,9 +141,8 @@ const makeStyles = (theme: Theme) =>
 			fontFamily: theme.fonts.regular.fontFamily,
 		},
 		buttonText: {
-			fontSize: FontSize.sm,
-			fontFamily: theme.fonts.regular.fontFamily,
-			letterSpacing: 0.5,
-			color: theme.colors.text,
+			fontSize: theme.size.sm,
+			fontFamily: theme.fonts.semibold.fontFamily,
+			color: theme.colors.onPrimary,
 		},
 	})

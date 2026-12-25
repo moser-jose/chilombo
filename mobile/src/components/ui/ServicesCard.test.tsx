@@ -37,6 +37,7 @@ const mockTheme: Theme = {
 		black: '#000000',
 		disabled: '#C7C7CC',
 		error: '#FF3B30',
+		onPrimary: '#0D0D12',
 	},
 	fonts: {
 		light: { fontFamily: 'System', fontWeight: '300' },
@@ -95,8 +96,8 @@ describe('ServicesCard', () => {
 	})
 
 	describe('Rendering', () => {
-		it('should render the service card with correct data', () => {
-			const { getByText, getByTestId } = render(
+		it('should render the service card with correct data', async () => {
+			const { getByText, getByTestId } = await render(
 				<ServicesCard {...defaultProps} />,
 			)
 
@@ -104,23 +105,23 @@ describe('ServicesCard', () => {
 			expect(getByTestId('service-card')).toBeTruthy()
 		})
 
-		it('should render the service icon', () => {
-			const { getByTestId } = render(<ServicesCard {...defaultProps} />)
+		it('should render the service icon', async () => {
+			const { getByTestId } = await render(<ServicesCard {...defaultProps} />)
 			expect(getByTestId('service-icon')).toBeTruthy()
 		})
 
-		it('should render the icon container', () => {
-			const { getByTestId } = render(<ServicesCard {...defaultProps} />)
+		it('should render the icon container', async () => {
+			const { getByTestId } = await render(<ServicesCard {...defaultProps} />)
 			expect(getByTestId('icon-container')).toBeTruthy()
 		})
 	})
 
 	describe('Navigation', () => {
 		it('should navigate to service details when pressed', async () => {
-			const { getByTestId } = render(<ServicesCard {...defaultProps} />)
+			const { getByTestId } = await render(<ServicesCard {...defaultProps} />)
 			const card = getByTestId('service-card')
 
-			fireEvent.press(card)
+			await fireEvent.press(card)
 
 			await waitFor(() => {
 				const { router } = require('expo-router')
@@ -141,10 +142,10 @@ describe('ServicesCard', () => {
 				id: 'custom-id',
 				service: 'Custom Service',
 			}
-			const { getByTestId } = render(<ServicesCard data={customData} />)
+			const { getByTestId } = await render(<ServicesCard data={customData} />)
 			const card = getByTestId('service-card')
 
-			fireEvent.press(card)
+			await fireEvent.press(card)
 
 			await waitFor(() => {
 				const { router } = require('expo-router')
@@ -161,8 +162,8 @@ describe('ServicesCard', () => {
 	})
 
 	describe('Styling', () => {
-		it('should have correct container styling', () => {
-			const { getByTestId } = render(<ServicesCard {...defaultProps} />)
+		it('should have correct container styling', async () => {
+			const { getByTestId } = await render(<ServicesCard {...defaultProps} />)
 			const card = getByTestId('service-card')
 			const style = Array.isArray(card.props.style)
 				? card.props.style
@@ -178,8 +179,8 @@ describe('ServicesCard', () => {
 			)
 		})
 
-		it('should have correct icon container styling', () => {
-			const { getByTestId } = render(<ServicesCard {...defaultProps} />)
+		it('should have correct icon container styling', async () => {
+			const { getByTestId } = await render(<ServicesCard {...defaultProps} />)
 			const iconContainer = getByTestId('icon-container')
 			const style = Array.isArray(iconContainer.props.style)
 				? iconContainer.props.style
@@ -201,8 +202,8 @@ describe('ServicesCard', () => {
 			)
 		})
 
-		it('should have correct title styling', () => {
-			const { getByText } = render(<ServicesCard {...defaultProps} />)
+		it('should have correct title styling', async () => {
+			const { getByText } = await render(<ServicesCard {...defaultProps} />)
 			const title = getByText('Limpeza Residencial')
 			const style = Array.isArray(title.props.style)
 				? title.props.style
@@ -219,8 +220,8 @@ describe('ServicesCard', () => {
 			)
 		})
 
-		it('should have correct icon styling', () => {
-			const { getByTestId } = render(<ServicesCard {...defaultProps} />)
+		it('should have correct icon styling', async () => {
+			const { getByTestId } = await render(<ServicesCard {...defaultProps} />)
 			const icon = getByTestId('service-icon')
 			const style = Array.isArray(icon.props.style)
 				? icon.props.style
@@ -246,14 +247,14 @@ describe('ServicesCard', () => {
 			return render(ui)
 		}
 
-		it('should use light theme icon by default', () => {
-			const { getByTestId } = render(<ServicesCard {...defaultProps} />)
+		it('should use light theme icon by default', async () => {
+			const { getByTestId } = await render(<ServicesCard {...defaultProps} />)
 			const icon = getByTestId('service-icon')
 			expect(icon.props.source).toBe(mockData.icon)
 		})
 
-		it('should use dark theme icon when effectiveTheme is dark', () => {
-			const { getByTestId } = renderWithDarkTheme(
+		it('should use dark theme icon when effectiveTheme is dark', async () => {
+			const { getByTestId } = await renderWithDarkTheme(
 				<ServicesCard {...defaultProps} />,
 			)
 			const icon = getByTestId('service-icon')
@@ -262,15 +263,15 @@ describe('ServicesCard', () => {
 	})
 
 	describe('Interactions', () => {
-		it('should have activeOpacity set to 0.8', () => {
-			const { getByTestId } = render(<ServicesCard {...defaultProps} />)
+		it('should have activeOpacity set to 0.8', async () => {
+			const { getByTestId } = await render(<ServicesCard {...defaultProps} />)
 			const card = getByTestId('service-card')
 			expect(card.props.activeOpacity ?? 0.8).toBe(0.8)
 		})
 	})
 
 	describe('Edge Cases', () => {
-		it('should handle empty service data', () => {
+		it('should handle empty service data', async () => {
 			const emptyData = {
 				id: '',
 				service: '',
@@ -278,18 +279,20 @@ describe('ServicesCard', () => {
 				iconDark: require('../../../assets/icons/dark/limpeza_residencial.png'),
 			}
 
-			const { getByText } = render(<ServicesCard data={emptyData} />)
+			const { getByText } = await render(<ServicesCard data={emptyData} />)
 			expect(getByText('')).toBeTruthy()
 		})
 
-		it('should handle long service names', () => {
+		it('should handle long service names', async () => {
 			const longServiceData = {
 				...mockData,
 				service:
 					'Este é um nome de serviço muito longo que pode causar problemas de layout',
 			}
 
-			const { getByText } = render(<ServicesCard data={longServiceData} />)
+			const { getByText } = await render(
+				<ServicesCard data={longServiceData} />,
+			)
 			expect(getByText(longServiceData.service)).toBeTruthy()
 		})
 	})

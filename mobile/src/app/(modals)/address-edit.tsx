@@ -11,18 +11,14 @@ import {
 	Platform,
 } from 'react-native'
 import { TouchableOpacity, TextInput } from '@/src/components/Themed'
+import { useTheme } from '@/src/hooks/useTheme'
 import { Theme } from '@/src/types/theme'
 import { Address } from '@/src/types/address'
 import { useAddressesStore } from '@/src/hooks/useAddresses'
 import { useShallow } from 'zustand/react/shallow'
-import { useThemeStore } from '@/src/store/store'
 
 export default function AddressEdit() {
-	const { theme } = useThemeStore(
-		useShallow(state => ({
-			theme: state.theme,
-		})),
-	)
+	const { theme } = useTheme()
 	const styles = useStyles(theme as Theme)
 	const { addressId } = useLocalSearchParams<{ addressId: string }>()
 
@@ -56,43 +52,39 @@ export default function AddressEdit() {
 	const [isLoading, setIsLoading] = useState(false)
 	const [isInitialLoading, setIsInitialLoading] = useState(true)
 
-	console.log('render')
-
 	// Carregar dados do endereço
 	useEffect(() => {
 		try {
 			if (addressId) {
-			setIsInitialLoading(true)
-			const address = getAddressById(addressId)
-			if (address) {
-				setTitle(address.title || '')
-				setStreet(address.street || '')
-				setNumber(address.number || '')
-				setNeighborhood(address.neighborhood || '')
-				setCentrality(address.centrality || '')
-				setCommune(address.commune || '')
-				setBlock(address.block || '')
-				setApartment(address.apartment || '')
-				setBuildingNumber(address.building_number || '')
-				setCity(address.city || '')
-				setState(address.state || '')
-				setZipCode(address.zipCode || '')
+				setIsInitialLoading(true)
+				const address = getAddressById(addressId)
+				if (address) {
+					setTitle(address.title || '')
+					setStreet(address.street || '')
+					setNumber(address.number || '')
+					setNeighborhood(address.neighborhood || '')
+					setCentrality(address.centrality || '')
+					setCommune(address.commune || '')
+					setBlock(address.block || '')
+					setApartment(address.apartment || '')
+					setBuildingNumber(address.building_number || '')
+					setCity(address.city || '')
+					setState(address.state || '')
+					setZipCode(address.zipCode || '')
 
-				// Determinar o tipo de endereço
-				if (address.centrality) {
-					setAddressType('centrality')
-				} else {
-					setAddressType('street')
+					// Determinar o tipo de endereço
+					if (address.centrality) {
+						setAddressType('centrality')
+					} else {
+						setAddressType('street')
+					}
 				}
 			}
-		}
 		} catch (error) {
 			console.error('Erro ao carregar endereço:', error)
 		}
 
-		setTimeout(() => {
-			setIsInitialLoading(false)
-		}, 1000)
+		setIsInitialLoading(false)
 	}, [addressId, getAddressById])
 
 	const handleUpdateAddress = async () => {
@@ -210,13 +202,14 @@ export default function AddressEdit() {
 				<View style={styles.container}>
 					<KeyboardAvoidingView
 						style={styles.keyboardAvoidingView}
-						behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-						keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+						behavior={Platform.OS === 'ios' ? undefined : 'height'}
+						keyboardVerticalOffset={20}
 					>
 						<ScrollView
 							style={styles.scrollView}
 							showsVerticalScrollIndicator={false}
 							keyboardShouldPersistTaps="handled"
+							automaticallyAdjustKeyboardInsets
 							contentContainerStyle={styles.scrollContent}
 						>
 							<View style={styles.content}>
@@ -521,7 +514,7 @@ export default function AddressEdit() {
 									<Ionicons
 										name="hourglass-outline"
 										size={20}
-										color="#fff"
+										color={theme.colors.onPrimary}
 										accessible={false}
 									/>
 									<Text style={styles.saveButtonText} accessible={false}>
@@ -656,7 +649,7 @@ const useStyles = (theme: Theme) =>
 		saveButtonText: {
 			fontSize: theme.size.xsB,
 			fontFamily: theme.fonts.medium.fontFamily,
-			color: '#fff',
+			color: theme.colors.onPrimary,
 		},
 		loadingContainer: {
 			flex: 1,

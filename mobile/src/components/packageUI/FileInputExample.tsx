@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import { View, StyleSheet, Alert } from 'react-native'
-import { Text } from '@/src/components/Themed'
-import FileInput from './FileInput'
+import { FileInput, Text } from '@/src/components/Themed'
 
 export default function FileInputExample() {
 	const [selectedImage, setSelectedImage] = useState<any>(null)

@@ -5,14 +5,15 @@ import {
 	Keyboard,
 } from 'react-native'
 import { Text, View } from '../Themed'
-import { TextInput } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
-import { useEffect, useRef, useState } from 'react'
-import { ClerkAPIError } from '@clerk/types'
+import { useEffect, useState } from 'react'
+import { ClerkAPIError } from '@clerk/expo/types'
 import { router } from 'expo-router'
 import * as Haptics from 'expo-haptics'
-import { isClerkAPIResponseError, useSignUp } from '@clerk/clerk-expo'
+import { isClerkAPIResponseError } from '@clerk/expo'
+import { useSignUp } from '@clerk/expo/legacy'
 import { TouchableOpacity } from '../Themed'
+import CodeInput from '../ui/CodeInput'
 import { maskEmail } from '@/src/utils/maskEmail'
 import { useTheme } from '@/src/hooks/useTheme'
 import { Theme } from '@/src/types/theme'
@@ -25,28 +26,9 @@ interface ModalSSOProps {
 export function ModalSSO({ openModal, isDark, emailAddress }: ModalSSOProps) {
 	const { isLoaded, signUp, setActive } = useSignUp()
 
-	const codeOneRef = useRef<TextInput>(null)
-	const codeTwoRef = useRef<TextInput>(null)
-	const codeThreeRef = useRef<TextInput>(null)
-	const codeFourRef = useRef<TextInput>(null)
-	const codeFiveRef = useRef<TextInput>(null)
-	const codeSixRef = useRef<TextInput>(null)
-
-	const [codeOne, setCodeOne] = useState('')
-	const [codeTwo, setCodeTwo] = useState('')
-	const [codeThree, setCodeThree] = useState('')
-	const [codeFour, setCodeFour] = useState('')
-	const [codeFive, setCodeFive] = useState('')
-	const [codeSix, setCodeSix] = useState('')
+	const [code, setCode] = useState('')
 	const [errors, setErrors] = useState<ClerkAPIError[]>([])
 	const [isLoading, setIsLoading] = useState(false)
-
-	const [isCodeOneFocused, setIsCodeOneFocused] = useState(false)
-	const [isCodeTwoFocused, setIsCodeTwoFocused] = useState(false)
-	const [isCodeThreeFocused, setIsCodeThreeFocused] = useState(false)
-	const [isCodeFourFocused, setIsCodeFourFocused] = useState(false)
-	const [isCodeFiveFocused, setIsCodeFiveFocused] = useState(false)
-	const [isCodeSixFocused, setIsCodeSixFocused] = useState(false)
 
 	const { theme } = useTheme()
 	const styles = makeStyles(theme as Theme)
@@ -60,7 +42,7 @@ export function ModalSSO({ openModal, isDark, emailAddress }: ModalSSOProps) {
 
 		try {
 			const signUpAttempt = await signUp.attemptEmailAddressVerification({
-				code: codeOne + codeTwo + codeThree + codeFour + codeFive + codeSix,
+				code,
 			})
 
 			if (signUpAttempt.status === 'complete') {
@@ -70,9 +52,9 @@ export function ModalSSO({ openModal, isDark, emailAddress }: ModalSSOProps) {
 				setErrors([
 					{
 						code: 'verification_incomplete',
-						message: 'Verification incomplete',
+						message: 'Verificação incompleta',
 						longMessage:
-							'The verification process could not be completed. Please try again.',
+							'Não foi possível concluir a verificação. Tente novamente.',
 					},
 				])
 			}
@@ -92,7 +74,7 @@ export function ModalSSO({ openModal, isDark, emailAddress }: ModalSSOProps) {
 		router.back()
 	}
 	useEffect(() => {
-		let timeoutId: NodeJS.Timeout
+		let timeoutId: ReturnType<typeof setTimeout> | undefined
 
 		if (errors.length > 0) {
 			timeoutId = setTimeout(() => {
@@ -154,7 +136,10 @@ export function ModalSSO({ openModal, isDark, emailAddress }: ModalSSOProps) {
 						</View>
 					))}
 
-					<TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+					<TouchableWithoutFeedback
+						accessible={false}
+						onPress={Keyboard.dismiss}
+					>
 						<View style={styles.cardModal}>
 							<View style={styles.modalIconContainer}>
 								<Ionicons name="mail" size={30} color={theme.colors.text} />
@@ -174,179 +159,7 @@ export function ModalSSO({ openModal, isDark, emailAddress }: ModalSSOProps) {
 									{maskEmail(emailAddress)}
 								</Text>
 							</Text>
-							<View
-								style={{
-									flexDirection: 'row',
-									alignItems: 'center',
-									justifyContent: 'center',
-									gap: 10,
-								}}
-							>
-								<View
-									style={[
-										styles.inputVerify,
-										isCodeOneFocused && {
-											borderColor: theme.colors.primary,
-											borderWidth: 1.8,
-										},
-									]}
-								>
-									<TextInput
-										ref={codeOneRef}
-										value={codeOne}
-										onChangeText={text => {
-											setCodeOne(text)
-											if (text.length === 1) {
-												codeTwoRef.current?.focus()
-											}
-										}}
-										numberOfLines={1}
-										maxLength={1}
-										keyboardType="numeric"
-										style={[styles.textInputVerify]}
-										onFocus={() => setIsCodeOneFocused(true)}
-										onBlur={() => setIsCodeOneFocused(false)}
-									/>
-								</View>
-								<View
-									style={[
-										styles.inputVerify,
-										isCodeTwoFocused && {
-											borderColor: theme.colors.primary,
-											borderWidth: 1.8,
-										},
-									]}
-								>
-									<TextInput
-										ref={codeTwoRef}
-										value={codeTwo}
-										onChangeText={text => {
-											setCodeTwo(text)
-											if (text.length === 1) {
-												codeThreeRef.current?.focus()
-											} else if (text.length === 0) {
-												codeOneRef.current?.focus()
-											}
-										}}
-										numberOfLines={1}
-										maxLength={1}
-										keyboardType="numeric"
-										style={[styles.textInputVerify]}
-										onFocus={() => setIsCodeTwoFocused(true)}
-										onBlur={() => setIsCodeTwoFocused(false)}
-									/>
-								</View>
-								<View
-									style={[
-										styles.inputVerify,
-										isCodeThreeFocused && {
-											borderColor: theme.colors.primary,
-											borderWidth: 1.8,
-										},
-									]}
-								>
-									<TextInput
-										ref={codeThreeRef}
-										value={codeThree}
-										onChangeText={text => {
-											setCodeThree(text)
-											if (text.length === 1) {
-												codeFourRef.current?.focus()
-											} else if (text.length === 0) {
-												codeTwoRef.current?.focus()
-											}
-										}}
-										numberOfLines={1}
-										maxLength={1}
-										keyboardType="numeric"
-										style={[styles.textInputVerify]}
-										onFocus={() => setIsCodeThreeFocused(true)}
-										onBlur={() => setIsCodeThreeFocused(false)}
-									/>
-								</View>
-								<View
-									style={[
-										styles.inputVerify,
-										isCodeFourFocused && {
-											borderColor: theme.colors.primary,
-											borderWidth: 1.8,
-										},
-									]}
-								>
-									<TextInput
-										ref={codeFourRef}
-										value={codeFour}
-										onChangeText={text => {
-											setCodeFour(text)
-											if (text.length === 1) {
-												codeFiveRef.current?.focus()
-											} else if (text.length === 0) {
-												codeThreeRef.current?.focus()
-											}
-										}}
-										numberOfLines={1}
-										maxLength={1}
-										keyboardType="numeric"
-										style={[styles.textInputVerify]}
-										onFocus={() => setIsCodeFourFocused(true)}
-										onBlur={() => setIsCodeFourFocused(false)}
-									/>
-								</View>
-								<View
-									style={[
-										styles.inputVerify,
-										isCodeFiveFocused && {
-											borderColor: theme.colors.primary,
-											borderWidth: 1.8,
-										},
-									]}
-								>
-									<TextInput
-										ref={codeFiveRef}
-										value={codeFive}
-										onChangeText={text => {
-											setCodeFive(text)
-											if (text.length === 1) {
-												codeSixRef.current?.focus()
-											} else if (text.length === 0) {
-												codeFourRef.current?.focus()
-											}
-										}}
-										numberOfLines={1}
-										maxLength={1}
-										keyboardType="numeric"
-										style={[styles.textInputVerify]}
-										onFocus={() => setIsCodeFiveFocused(true)}
-										onBlur={() => setIsCodeFiveFocused(false)}
-									/>
-								</View>
-								<View
-									style={[
-										styles.inputVerify,
-										isCodeSixFocused && {
-											borderColor: theme.colors.primary,
-											borderWidth: 1.8,
-										},
-									]}
-								>
-									<TextInput
-										ref={codeSixRef}
-										value={codeSix}
-										onChangeText={text => {
-											setCodeSix(text)
-											if (text.length === 0) {
-												codeFiveRef.current?.focus()
-											}
-										}}
-										numberOfLines={1}
-										maxLength={1}
-										keyboardType="numeric"
-										style={[styles.textInputVerify]}
-										onFocus={() => setIsCodeSixFocused(true)}
-										onBlur={() => setIsCodeSixFocused(false)}
-									/>
-								</View>
-							</View>
+							<CodeInput value={code} onChangeText={setCode} />
 
 							<View
 								style={{
@@ -368,7 +181,9 @@ export function ModalSSO({ openModal, isDark, emailAddress }: ModalSSOProps) {
 									type="primary"
 									onPress={onVerifyPress}
 								>
-									<Text>Verificar</Text>
+									<Text style={{ color: theme.colors.onPrimary }}>
+										Verificar
+									</Text>
 								</TouchableOpacity>
 							</View>
 						</View>
@@ -463,24 +278,6 @@ const makeStyles = (theme: Theme) =>
 			fontSize: theme.size.base,
 			fontFamily: theme.fonts.regular.fontFamily,
 			letterSpacing: 0.5,
-		},
-		inputVerify: {
-			borderRadius: 10,
-			flex: 1,
-			flexDirection: 'row',
-			borderColor: theme.colors.borderInput,
-			alignItems: 'center',
-			justifyContent: 'center',
-			borderWidth: 1,
-			marginBottom: 20,
-		},
-		textInputVerify: {
-			fontSize: theme.size.sm,
-			padding: 10,
-			fontFamily: theme.fonts.bold.fontFamily,
-			color: theme.colors.text,
-			overflow: 'hidden',
-			textAlign: 'center',
 		},
 		cancelBtn: {
 			backgroundColor: theme.colors.cancelButton,

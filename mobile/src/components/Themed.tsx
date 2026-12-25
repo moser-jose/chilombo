@@ -23,12 +23,11 @@ import { FontSize } from '../constants/FontSize'
 import { Theme } from '@/src/types/theme'
 import { useTheme } from '@/src/hooks/useTheme'
 import { useState, useEffect } from 'react'
-import { Colors } from 'react-native/Libraries/NewAppScreen'
+import Colors from '@/src/constants/Theme'
 import { useStateStore } from '@/src/store/store'
 import { useShallow } from 'zustand/react/shallow'
 import * as ImagePicker from 'expo-image-picker'
 import * as DocumentPicker from 'expo-document-picker'
-import { Link } from 'expo-router'
 WebBrowser.maybeCompleteAuthSession()
 
 type TextInputUIProps = TextInputProps & {
@@ -70,6 +69,18 @@ type Props = TouchableOpacityProps & {
 	type?: 'primary' | 'secondary' | 'tertiary'
 }
 
+const keyboardProps: Partial<Record<TextInputUIProps['type'], TextInputProps>> =
+	{
+		email: {
+			keyboardType: 'email-address',
+			autoCapitalize: 'none',
+			autoCorrect: false,
+			autoComplete: 'email',
+		},
+		phone: { keyboardType: 'phone-pad', autoComplete: 'tel' },
+		password: { autoCapitalize: 'none', autoCorrect: false },
+	}
+
 export function Text(props: TextProps) {
 	const { theme } = useTheme()
 	const { style, ...otherProps } = props
@@ -91,8 +102,9 @@ export function TextInput({
 	isPasswordStrong,
 	onBlur,
 	onSubmitEditing,
-	returnKeyType = 'next',
-	blurOnSubmit = false,
+	returnKeyType = 'done',
+	blurOnSubmit = true,
+	editable,
 }: TextInputUIProps) {
 	const [isInputFocused, setIsInputFocused] = useState(false)
 	const [errorMessage, setErrorMessage] = useState<{
@@ -234,8 +246,7 @@ export function TextInput({
 				style={[
 					styles.input,
 					isInputFocused && {
-						borderColor: theme.colors.secondary,
-						borderWidth: 1.8,
+						borderColor: theme.colors.primary,
 					},
 				]}
 			>
@@ -249,6 +260,9 @@ export function TextInput({
 				)}
 				<DefaultTextInput
 					placeholder={placeholder}
+					accessibilityLabel={label ?? placeholder}
+					editable={editable}
+					{...(keyboardProps[type] ?? {})}
 					placeholderTextColor={theme.colors.colorIconInput}
 					style={styles.textInput}
 					secureTextEntry={type === 'password' && !showPassword}
@@ -268,7 +282,14 @@ export function TextInput({
 					value={value}
 				/>
 				{type === 'password' && (
-					<Pressable onPress={() => setShowPassword(!showPassword)}>
+					<Pressable
+						onPress={() => setShowPassword(!showPassword)}
+						hitSlop={12}
+						accessibilityRole="button"
+						accessibilityLabel={
+							showPassword ? 'Esconder senha' : 'Mostrar senha'
+						}
+					>
 						{renderPasswordIcon()}
 					</Pressable>
 				)}
@@ -408,6 +429,7 @@ export function FileInput({
 							setSelectedFiles([validFiles[0]])
 							onFileSelect?.(validFiles[0])
 						}
+						setRemoveFileInput(true)
 					}
 				}
 			} else {
@@ -446,10 +468,10 @@ export function FileInput({
 							setSelectedFiles([validFiles[0]])
 							onFileSelect?.(validFiles[0])
 						}
+						setRemoveFileInput(true)
 					}
 				}
 			}
-			setRemoveFileInput(true)
 		} catch (error) {
 			onError?.('Erro ao selecionar arquivo')
 		} finally {
@@ -582,32 +604,11 @@ export const BodyScrollView = forwardRef<any, ScrollViewProps>((props, ref) => {
 	)
 })
 
-export function ExternalLink(
-	props: Omit<React.ComponentProps<typeof Link>, 'href'> & { href: string },
-) {
-	return (
-		<Link
-			target="_blank"
-			{...props}
-			// @ts-expect-error: External URLs are not typed.
-			href={props.href}
-			onPress={e => {
-				if (Platform.OS !== 'web') {
-					// Prevent the default behavior of linking to the default browser on native.
-					e.preventDefault()
-					// Open the link in an in-app browser.
-					WebBrowser.openBrowserAsync(props.href as string)
-				}
-			}}
-		/>
-	)
-}
-
 const makeStyles = (theme: Theme) =>
 	StyleSheet.create({
 		buttonPrimary: {
-			paddingVertical: 8,
-			borderRadius: 8,
+			paddingVertical: 12,
+			borderRadius: 12,
 			fontFamily: theme.fonts.medium.fontFamily,
 			color: theme.colors.text,
 			fontSize: FontSize.lg,
@@ -649,7 +650,7 @@ const makeStyles = (theme: Theme) =>
 		input: {
 			padding: 12,
 			width: '100%',
-			borderRadius: 10,
+			borderRadius: 12,
 			flexDirection: 'row',
 			borderColor: theme.colors.borderInput,
 			alignItems: 'center',
