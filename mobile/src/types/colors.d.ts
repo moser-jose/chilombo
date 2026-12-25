@@ -10,6 +10,7 @@ export type Colors = {
 	colorIconInput: string
 	secondaryMuted: string
 	primary: string
+	onPrimary: string
 	secondary: string
 	card: string
 	border: string

@@ -4,9 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { Address } from '../types/address'
 import { Service } from '../types/service'
 import { Client } from '../types/client'
-import { Plan } from '../types/plans'
-import Theme from '@/src/constants/Theme'
-import { Theme as ThemeType } from '../types/theme'
+import { SelectedPlan } from '../types/plans'
 
 type OrderItem = {
 	service: Service
@@ -15,16 +13,10 @@ type OrderItem = {
 type Payment = { method: string | null; details: Record<string, any> }
 
 type ThemePreference = 'light' | 'dark' | 'system'
-type EffectiveTheme = 'light' | 'dark'
 
 interface ThemeStore {
 	themePreference: ThemePreference
-	effectiveTheme: EffectiveTheme
-	isSystemTheme: boolean
-	theme: ThemeType
-	navigationTheme: ThemeType
 	setThemePreference: (preference: ThemePreference) => void
-	updateEffectiveTheme: (deviceTheme: 'light' | 'dark' | null) => void
 }
 
 interface StateStore {
@@ -39,12 +31,12 @@ interface CheckoutStore {
 	order: OrderItem[]
 	payment: Payment
 	client: Client
-	plan: Plan | null
+	plan: SelectedPlan | null
 	setAddress: (address: Address | null) => void
 	setOrder: (order: OrderItem[]) => void
 	setPayment: (payment: Payment) => void
 	setClient: (client: Client) => void
-	setPlan: (plan: Plan | null) => void
+	setPlan: (plan: SelectedPlan | null) => void
 	resetCheckout: () => void
 }
 
@@ -66,7 +58,7 @@ export const useCheckoutStore = create<CheckoutStore>()(set => ({
 	setOrder: (order: OrderItem[]) => set({ order }),
 	setPayment: (payment: Payment) => set({ payment }),
 	setClient: (client: Client) => set({ client }),
-	setPlan: (plan: Plan | null) => set({ plan }),
+	setPlan: (plan: SelectedPlan | null) => set({ plan }),
 	resetCheckout: () =>
 		set({
 			address: null,
@@ -79,56 +71,13 @@ export const useCheckoutStore = create<CheckoutStore>()(set => ({
 
 export const useThemeStore = create<ThemeStore>()(
 	persist(
-		(set, get) => ({
+		set => ({
 			themePreference: 'system',
-			effectiveTheme: 'light',
-			isSystemTheme: true,
-			theme: Theme.light,
-			navigationTheme: {
-				dark: false,
-				colors: Theme.light.colors,
-				fonts: Theme.light.fonts,
-				size: Theme.light.size,
-			},
-			setThemePreference: (preference: ThemePreference) => {
-				const { updateEffectiveTheme } = get()
-				set({
-					themePreference: preference,
-					isSystemTheme: preference === 'system',
-				})
-				// Update effective theme based on new preference
-				if (preference === 'system') {
-					// This will be handled by the hook that calls updateEffectiveTheme
-				} else {
-					updateEffectiveTheme(preference)
-				}
-			},
-			updateEffectiveTheme: (deviceTheme: 'light' | 'dark' | null) => {
-				const { themePreference } = get()
-				const effectiveTheme =
-					themePreference === 'system'
-						? deviceTheme || 'light'
-						: themePreference
-
-				const theme = effectiveTheme === 'dark' ? Theme.dark : Theme.light
-				const navigationTheme = {
-					dark: effectiveTheme === 'dark',
-					colors: theme.colors,
-					fonts: theme.fonts,
-					size: theme.size,
-				}
-
-				set({
-					effectiveTheme,
-					theme,
-					navigationTheme,
-				})
-			},
+			setThemePreference: themePreference => set({ themePreference }),
 		}),
 		{
 			name: 'theme-storage',
 			storage: createJSONStorage(() => AsyncStorage),
-			partialize: state => ({ themePreference: state.themePreference }),
 		},
 	),
 )

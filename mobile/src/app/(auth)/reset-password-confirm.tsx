@@ -1,52 +1,31 @@
 import { Ionicons } from '@expo/vector-icons'
-import { useRef, useState } from 'react'
-import {
-	ActivityIndicator,
-	Pressable,
-	StyleSheet,
-	View,
-	TextInput as DefaultTextInput,
-} from 'react-native'
-import { isClerkAPIResponseError, useClerk } from '@clerk/clerk-expo'
+import { useState } from 'react'
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native'
+import { isClerkAPIResponseError, useClerk } from '@clerk/expo'
 import { Text, TouchableOpacity, TextInput } from '@/src/components/Themed'
+import CodeInput from '@/src/components/ui/CodeInput'
 import { FontSize } from '@/src/constants/FontSize'
 import { useTheme } from '@/src/hooks/useTheme'
 import { Theme } from '@/src/types/theme'
 import { router, Stack } from 'expo-router'
-import { ClerkAPIError } from '@clerk/types'
+import { ClerkAPIError } from '@clerk/expo/types'
 
 export default function ResetPasswordConfirm() {
-	const { client } = useClerk()
+	const { client, setActive } = useClerk()
 	const [errors, setErrors] = useState<ClerkAPIError[]>([])
 	const [password, setPassword] = useState('')
 	const [passwordConfirm, setPasswordConfirm] = useState('')
 	const { theme } = useTheme()
 	const styles = makeStyles(theme as Theme)
 
-	const codeOneRef = useRef<DefaultTextInput>(null)
-	const codeTwoRef = useRef<DefaultTextInput>(null)
-	const codeThreeRef = useRef<DefaultTextInput>(null)
-	const codeFourRef = useRef<DefaultTextInput>(null)
-	const codeFiveRef = useRef<DefaultTextInput>(null)
-	const codeSixRef = useRef<DefaultTextInput>(null)
-
-	const [codeOne, setCodeOne] = useState('')
-	const [codeTwo, setCodeTwo] = useState('')
-	const [codeThree, setCodeThree] = useState('')
-	const [codeFour, setCodeFour] = useState('')
-	const [codeFive, setCodeFive] = useState('')
-	const [codeSix, setCodeSix] = useState('')
-
-	const [isCodeOneFocused, setIsCodeOneFocused] = useState(false)
-	const [isCodeTwoFocused, setIsCodeTwoFocused] = useState(false)
-	const [isCodeThreeFocused, setIsCodeThreeFocused] = useState(false)
-	const [isCodeFourFocused, setIsCodeFourFocused] = useState(false)
-	const [isCodeFiveFocused, setIsCodeFiveFocused] = useState(false)
-	const [isCodeSixFocused, setIsCodeSixFocused] = useState(false)
+	const [code, setCode] = useState('')
 
 	const [isLoading, setIsLoading] = useState(false)
+	// Os erros da password aparecem no próprio campo; os restantes (ex.: código errado) aqui.
+	const codeError = errors.find(error => error.meta?.paramName !== 'password')
 
 	const handleReset = async () => {
+		setErrors([])
 		setIsLoading(true)
 		try {
 			if (password !== passwordConfirm) {
@@ -61,11 +40,21 @@ export default function ResetPasswordConfirm() {
 				])
 				return
 			}
-			await client.signIn.attemptFirstFactor({
+			const attempt = await client.signIn.attemptFirstFactor({
 				strategy: 'reset_password_email_code',
-				code: codeOne + codeTwo + codeThree + codeFour + codeFive + codeSix,
+				code,
 				password: password,
 			})
+			if (attempt.status !== 'complete') {
+				setErrors([
+					{
+						code: 'reset_incomplete',
+						message: 'Não foi possível concluir. Peça um novo código.',
+					},
+				])
+				return
+			}
+			await setActive({ session: attempt.createdSessionId })
 			router.replace('/(main)')
 		} catch (err: unknown) {
 			if (isClerkAPIResponseError(err)) setErrors(err.errors)
@@ -117,181 +106,12 @@ export default function ResetPasswordConfirm() {
 				<Text style={{ marginVertical: 20 }}>
 					Insira o código de verificação
 				</Text>
-				<View
-					style={{
-						flexDirection: 'row',
-						alignItems: 'center',
-						justifyContent: 'center',
-						gap: 10,
-						paddingHorizontal: 20,
-						marginBottom: 20,
-					}}
-				>
-					<View
-						style={[
-							styles.inputVerify,
-							isCodeOneFocused && {
-								borderColor: theme.colors.primary,
-								borderWidth: 1.8,
-							},
-						]}
-					>
-						<DefaultTextInput
-							ref={codeOneRef}
-							value={codeOne}
-							onChangeText={text => {
-								setCodeOne(text)
-								if (text.length === 1) {
-									codeTwoRef.current?.focus()
-								}
-							}}
-							numberOfLines={1}
-							maxLength={1}
-							keyboardType="numeric"
-							style={[styles.textInputVerify]}
-							onFocus={() => setIsCodeOneFocused(true)}
-							onBlur={() => setIsCodeOneFocused(false)}
-						/>
-					</View>
-					<View
-						style={[
-							styles.inputVerify,
-							isCodeTwoFocused && {
-								borderColor: theme.colors.primary,
-								borderWidth: 1.8,
-							},
-						]}
-					>
-						<DefaultTextInput
-							ref={codeTwoRef}
-							value={codeTwo}
-							onChangeText={text => {
-								setCodeTwo(text)
-								if (text.length === 1) {
-									codeThreeRef.current?.focus()
-								} else if (text.length === 0) {
-									codeOneRef.current?.focus()
-								}
-							}}
-							numberOfLines={1}
-							maxLength={1}
-							keyboardType="numeric"
-							style={[styles.textInputVerify]}
-							onFocus={() => setIsCodeTwoFocused(true)}
-							onBlur={() => setIsCodeTwoFocused(false)}
-						/>
-					</View>
-					<View
-						style={[
-							styles.inputVerify,
-							isCodeThreeFocused && {
-								borderColor: theme.colors.primary,
-								borderWidth: 1.8,
-							},
-						]}
-					>
-						<DefaultTextInput
-							ref={codeThreeRef}
-							value={codeThree}
-							onChangeText={text => {
-								setCodeThree(text)
-								if (text.length === 1) {
-									codeFourRef.current?.focus()
-								} else if (text.length === 0) {
-									codeTwoRef.current?.focus()
-								}
-							}}
-							numberOfLines={1}
-							maxLength={1}
-							keyboardType="numeric"
-							style={[styles.textInputVerify]}
-							onFocus={() => setIsCodeThreeFocused(true)}
-							onBlur={() => setIsCodeThreeFocused(false)}
-						/>
-					</View>
-					<View
-						style={[
-							styles.inputVerify,
-							isCodeFourFocused && {
-								borderColor: theme.colors.primary,
-								borderWidth: 1.8,
-							},
-						]}
-					>
-						<DefaultTextInput
-							ref={codeFourRef}
-							value={codeFour}
-							onChangeText={text => {
-								setCodeFour(text)
-								if (text.length === 1) {
-									codeFiveRef.current?.focus()
-								} else if (text.length === 0) {
-									codeThreeRef.current?.focus()
-								}
-							}}
-							numberOfLines={1}
-							maxLength={1}
-							keyboardType="numeric"
-							style={[styles.textInputVerify]}
-							onFocus={() => setIsCodeFourFocused(true)}
-							onBlur={() => setIsCodeFourFocused(false)}
-						/>
-					</View>
-					<View
-						style={[
-							styles.inputVerify,
-							isCodeFiveFocused && {
-								borderColor: theme.colors.primary,
-								borderWidth: 1.8,
-							},
-						]}
-					>
-						<DefaultTextInput
-							ref={codeFiveRef}
-							value={codeFive}
-							onChangeText={text => {
-								setCodeFive(text)
-								if (text.length === 1) {
-									codeSixRef.current?.focus()
-								} else if (text.length === 0) {
-									codeFourRef.current?.focus()
-								}
-							}}
-							numberOfLines={1}
-							maxLength={1}
-							keyboardType="numeric"
-							style={[styles.textInputVerify]}
-							onFocus={() => setIsCodeFiveFocused(true)}
-							onBlur={() => setIsCodeFiveFocused(false)}
-						/>
-					</View>
-					<View
-						style={[
-							styles.inputVerify,
-							isCodeSixFocused && {
-								borderColor: theme.colors.primary,
-								borderWidth: 1.8,
-							},
-						]}
-					>
-						<DefaultTextInput
-							ref={codeSixRef}
-							value={codeSix}
-							onChangeText={text => {
-								setCodeSix(text)
-								if (text.length === 0) {
-									codeFiveRef.current?.focus()
-								}
-							}}
-							numberOfLines={1}
-							maxLength={1}
-							keyboardType="numeric"
-							style={[styles.textInputVerify]}
-							onFocus={() => setIsCodeSixFocused(true)}
-							onBlur={() => setIsCodeSixFocused(false)}
-						/>
-					</View>
-				</View>
+				<CodeInput value={code} onChangeText={setCode} />
+				{codeError && (
+					<Text style={styles.errorText}>
+						{codeError.longMessage ?? codeError.message}
+					</Text>
+				)}
 
 				<TouchableOpacity style={styles.button} onPress={handleReset}>
 					<Text style={styles.buttonText}>Confirmar</Text>
@@ -337,28 +157,14 @@ const makeStyles = (theme: Theme) =>
 		button: {
 			marginVertical: 20,
 		},
-		inputVerify: {
-			borderRadius: 10,
-			width: '15%',
-			flexDirection: 'row',
-			borderColor: theme.colors.borderInput,
-			alignItems: 'center',
-			borderWidth: 1,
-			//marginBottom: 10,
-		},
-		textInputVerify: {
-			fontSize: FontSize.sm,
-			padding: 10,
-			fontFamily: theme.fonts.bold.fontFamily,
-			color: theme.colors.text,
-			width: '100%',
-			overflow: 'hidden',
-			textAlign: 'center',
+		errorText: {
+			fontSize: theme.size.xs,
+			fontFamily: theme.fonts.regular.fontFamily,
+			color: theme.colors.error,
 		},
 		buttonText: {
-			fontSize: FontSize.sm,
-			fontFamily: theme.fonts.regular.fontFamily,
-			letterSpacing: 0.5,
-			color: theme.colors.text,
+			fontSize: theme.size.sm,
+			fontFamily: theme.fonts.semibold.fontFamily,
+			color: theme.colors.onPrimary,
 		},
 	})

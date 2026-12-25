@@ -156,6 +156,6 @@ const makeStyles = (theme: any) =>
 			color: theme.colors.text,
 		},
 		confirmButtonText: {
-			color: 'white',
+			color: theme.colors.onPrimary,
 		},
 	})

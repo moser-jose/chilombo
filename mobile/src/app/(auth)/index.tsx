@@ -5,7 +5,6 @@ import {
 	StyleSheet,
 	KeyboardAvoidingView,
 	TouchableWithoutFeedback,
-	Pressable,
 	Animated,
 	useWindowDimensions,
 	Keyboard,
@@ -16,7 +15,7 @@ import { useRouter, Link, Stack } from 'expo-router'
 import * as Haptics from 'expo-haptics'
 import * as WebBrowser from 'expo-web-browser'
 import * as AuthSession from 'expo-auth-session'
-import { ClerkAPIError } from '@clerk/types'
+import { ClerkAPIError } from '@clerk/expo/types'
 
 import { Text, View, TouchableOpacity } from '@/src/components/Themed'
 import { FontSize } from '@/src/constants/FontSize'
@@ -24,25 +23,19 @@ import { GoogleSVG } from '@/src/components/svg/GoogleSvg'
 import { FacebookSVG } from '@/src/components/svg/FacebookSVG'
 import logoLight from '@/assets/images/logo-light.png'
 import logoDark from '@/assets/images/logo-dark.png'
-import {
-	useSignIn,
-	useSSO,
-	isClerkAPIResponseError,
-	useAuth,
-} from '@clerk/clerk-expo'
+import { useSSO, isClerkAPIResponseError, useAuth } from '@clerk/expo'
+import { useSignIn } from '@clerk/expo/legacy'
 import { TextInput } from '@/src/components/Themed'
 import { useTheme } from '@/src/hooks/useTheme'
 import { Theme } from '@/src/types/theme'
 
 WebBrowser.maybeCompleteAuthSession()
 
-const logoAppLight = Image.resolveAssetSource(logoLight).uri
-const logoAppDark = Image.resolveAssetSource(logoDark).uri
-
 export const useWarmUpBrowser = () => {
 	useEffect(() => {
 		// Preloads the browser for Android devices to reduce authentication load time
 		// See: https://docs.expo.dev/guides/authentication/#improving-user-experience
+		if (Platform.OS !== 'android') return
 		void WebBrowser.warmUpAsync()
 		return () => {
 			// Cleanup: closes browser when component unmounts
@@ -120,11 +113,12 @@ export default function SignIn() {
 			} catch (err) {
 				if (isClerkAPIResponseError(err)) {
 					handleErrors(err.errors[0])
+					return
 				}
 
 				setErrors({
 					code: 'verification_incomplete',
-					message: 'Verification incomplete',
+					message: 'Verificação incompleta',
 					longMessage:
 						'O processo de verificação não pôde ser concluído. Por favor, Verifique.',
 				})
@@ -167,6 +161,12 @@ export default function SignIn() {
 			}
 		} catch (err) {
 			if (isClerkAPIResponseError(err)) handleErrors(err.errors[0])
+			else
+				setErrors({
+					code: 'network_error',
+					message: 'Sem ligação',
+					longMessage: 'Não foi possível entrar. Verifique a sua ligação.',
+				})
 		} finally {
 			setIsSignIn(false)
 		}
@@ -201,7 +201,7 @@ export default function SignIn() {
 	return (
 		<>
 			<Stack.Screen options={{ headerShown: false }} />
-			<TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+			<TouchableWithoutFeedback accessible={false} onPress={Keyboard.dismiss}>
 				<KeyboardAvoidingView
 					behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
 					style={styles.container}
@@ -217,15 +217,12 @@ export default function SignIn() {
 							style={{
 								transform: [{ translateY }],
 								flex: 1,
-								height: height,
 								paddingVertical: height * 0.05,
 							}}
 						>
 							<View style={[styles.contentContainer, { alignItems: 'center' }]}>
 								<Image
-									source={{
-										uri: theme.dark ? logoAppDark : logoAppLight,
-									}}
+									source={theme.dark ? logoDark : logoLight}
 									resizeMode="contain"
 									style={{
 										width: logoSize.width,
@@ -235,8 +232,8 @@ export default function SignIn() {
 										maxHeight: logoSize.maxHeight,
 									}}
 								/>
-								<Text style={[styles.headerText, { fontSize: width * 0.04 }]}>
-									Faça o login com o seu e-mail e senha
+								<Text style={styles.headerText}>
+									Entre com o seu e-mail e senha
 								</Text>
 
 								<TextInput
@@ -270,7 +267,7 @@ export default function SignIn() {
 									</Text>
 								)}
 
-								<Pressable style={{ width: '100%', alignItems: 'flex-end' }}>
+								<View style={{ width: '100%', alignItems: 'flex-end' }}>
 									<Link href={'/reset-password'}>
 										<Text
 											style={{
@@ -282,7 +279,7 @@ export default function SignIn() {
 											Esqueceu sua senha?
 										</Text>
 									</Link>
-								</Pressable>
+								</View>
 
 								<TouchableOpacity
 									type="primary"
@@ -311,6 +308,7 @@ export default function SignIn() {
 								>
 									<TouchableOpacity
 										type="secondary"
+										accessibilityLabel="Entrar com Facebook"
 										onPress={() =>
 											handleSignSocial({ strategy: 'oauth_facebook' })
 										}
@@ -324,6 +322,7 @@ export default function SignIn() {
 									</TouchableOpacity>
 									<TouchableOpacity
 										type="secondary"
+										accessibilityLabel="Entrar com Google"
 										onPress={() =>
 											handleSignSocial({ strategy: 'oauth_google' })
 										}
@@ -344,7 +343,7 @@ export default function SignIn() {
 										style={{
 											textDecorationLine: 'underline',
 											color: theme.colors.primary,
-											fontWeight: '400',
+											fontFamily: theme.fonts.medium.fontFamily,
 										}}
 									>
 										crie agora mesmo
@@ -397,7 +396,7 @@ const makeStyles = (theme: Theme) =>
 			height: '100%',
 		},
 		headerText: {
-			fontWeight: '300',
+			fontSize: theme.size.sm,
 			marginBottom: '4%',
 			color: theme.colors.text,
 			maxWidth: 300,
@@ -424,10 +423,9 @@ const makeStyles = (theme: Theme) =>
 		},
 		button: { marginVertical: 20 },
 		buttonText: {
-			fontSize: FontSize.sm,
-			fontFamily: theme.fonts.regular.fontFamily,
-			letterSpacing: 0.5,
-			color: theme.colors.black,
+			fontSize: theme.size.sm,
+			fontFamily: theme.fonts.semibold.fontFamily,
+			color: theme.colors.onPrimary,
 		},
 		title: {
 			fontSize: FontSize.base,
@@ -459,7 +457,7 @@ const makeStyles = (theme: Theme) =>
 		},
 		textEnd: {
 			color: theme.colors.text,
-			fontWeight: '300',
+			fontFamily: theme.fonts.regular.fontFamily,
 			marginVertical: '4%',
 			fontSize: FontSize.xs,
 		},

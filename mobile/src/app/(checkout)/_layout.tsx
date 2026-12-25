@@ -8,6 +8,7 @@ export default function CheckoutLayout() {
 		<Stack
 			screenOptions={{
 				headerShown: true,
+				headerTitleStyle: { fontFamily: theme.fonts.semibold.fontFamily },
 
 				headerBackground: () => (
 					<View

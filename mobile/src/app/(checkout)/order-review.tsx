@@ -1,12 +1,12 @@
 import React from 'react'
 import { View, Text, StyleSheet, ScrollView } from 'react-native'
 import { useCheckoutStore } from '../../store/store'
-import { router, Stack } from 'expo-router'
+import { Redirect, router, Stack } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { TouchableOpacity } from '@/src/components/Themed'
 import { useTheme } from '@/src/hooks/useTheme'
 import { Theme } from '@/src/types/theme'
-import StatusCheckout from '@/src/components/ui/StatusCheckout'
+import CheckoutSteps from '@/src/components/ui/CheckoutSteps'
 import { formatKwanza } from '@/src/utils/currency'
 import { useShallow } from 'zustand/react/shallow'
 
@@ -14,6 +14,8 @@ export default function OrderReview() {
 	const plan = useCheckoutStore(useShallow(state => state.plan))
 	const { theme } = useTheme()
 	const styles = useStyles(theme)
+
+	if (!plan) return <Redirect href="/(main)" />
 
 	return (
 		<>
@@ -32,50 +34,21 @@ export default function OrderReview() {
 				}}
 			/>
 			<View style={styles.container}>
-				<View style={styles.statusContainer}>
-					<StatusCheckout
-						styleText={styles.statusText}
-						styleNumber={styles.statusText}
-						status="Endereço"
-						colorIcon={theme.colors.primary}
-						number={1}
-					/>
-					<Ionicons
-						name="chevron-forward-outline"
-						size={16}
-						color={theme.colors.border}
-					/>
-					<StatusCheckout
-						status="Resumo"
-						colorIcon={theme.colors.border}
-						number={2}
-					/>
-					<Ionicons
-						name="chevron-forward-outline"
-						size={16}
-						color={theme.colors.border}
-					/>
-					<StatusCheckout
-						styleText={styles.statusTextMuted}
-						styleNumber={styles.statusTextMuted}
-						status="Pagamento"
-						colorIcon={theme.colors.primary}
-						number={3}
-					/>
-				</View>
+				<CheckoutSteps current={2} />
 
 				<ScrollView style={styles.itemsContainer}>
-					<View key={plan?.id} style={styles.itemCard}>
+					<View key={plan.id} style={styles.itemCard}>
 						<View style={styles.itemImage}>
 							<Ionicons name="image" size={50} color="#ddd" />
 						</View>
 						<View style={styles.itemDetails}>
-							<Text style={styles.itemName}>Plano - {plan?.title}</Text>
+							<Text style={styles.itemName}>Plano - {plan.title}</Text>
 							<Text style={styles.type}>
-								{plan?.type} | {plan?.tag}
+								{plan.type} | {plan.period}
 							</Text>
-							{/* <Text style={styles.description}>{plan?.description}</Text> */}
-							<Text style={styles.itemPrice}>{formatKwanza(plan?.price)}</Text>
+							<Text style={styles.itemPrice}>
+								{formatKwanza(plan.price)} Kz
+							</Text>
 						</View>
 					</View>
 				</ScrollView>
@@ -83,7 +56,9 @@ export default function OrderReview() {
 				<View style={styles.summaryContainer}>
 					<View style={styles.summaryRow}>
 						<Text style={styles.summaryLabel}>Subtotal</Text>
-						<Text style={styles.summaryValue}>{formatKwanza(plan?.price)}</Text>
+						<Text style={styles.summaryValue}>
+							{formatKwanza(plan.price)} Kz
+						</Text>
 					</View>
 					<View style={styles.summaryRow}>
 						<Text style={styles.summaryLabel}>Desconto</Text>
@@ -91,7 +66,7 @@ export default function OrderReview() {
 					</View>
 					<View style={[styles.summaryRow, styles.totalRow]}>
 						<Text style={styles.totalLabel}>Total</Text>
-						<Text style={styles.totalValue}>{formatKwanza(plan?.price)}</Text>
+						<Text style={styles.totalValue}>{formatKwanza(plan.price)} Kz</Text>
 					</View>
 				</View>
 
@@ -108,20 +83,6 @@ export default function OrderReview() {
 
 const useStyles = (theme: Theme) =>
 	StyleSheet.create({
-		statusContainer: {
-			marginTop: 10,
-			backgroundColor: theme.colors.card,
-			borderRadius: 12,
-			paddingHorizontal: 10,
-			paddingVertical: 16,
-			borderWidth: 1,
-			borderColor: theme.colors.border,
-			flexDirection: 'row',
-			justifyContent: 'space-between',
-			alignItems: 'center',
-			width: '100%',
-			marginBottom: 20,
-		},
 		type: {
 			fontSize: theme.size.xss,
 			fontFamily: theme.fonts.regular.fontFamily,
@@ -134,12 +95,6 @@ const useStyles = (theme: Theme) =>
 			fontFamily: theme.fonts.regular.fontFamily,
 			color: theme.colors.muted,
 			marginBottom: 4,
-		},
-		statusText: {
-			color: theme.colors.primary,
-		},
-		statusTextMuted: {
-			color: theme.colors.cancelButton,
 		},
 		container: {
 			flex: 1,
@@ -241,9 +196,8 @@ const useStyles = (theme: Theme) =>
 			marginVertical: 16,
 		},
 		buttonText: {
-			color: '#fff',
-			fontSize: theme.size.xsB,
-			fontFamily: theme.fonts.medium.fontFamily,
-			marginRight: 8,
+			fontSize: theme.size.sm,
+			fontFamily: theme.fonts.semibold.fontFamily,
+			color: theme.colors.onPrimary,
 		},
 	})

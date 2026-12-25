@@ -1,57 +1,45 @@
-import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native'
-import FastImage from 'react-native-fast-image'
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
+import { Image } from 'expo-image'
 import { router } from 'expo-router'
 import Star from './Star'
 import { useTheme } from '@/src/hooks/useTheme'
+import { type Service } from '@/src/constants/services'
 import { Theme } from '@/src/types/theme'
+import { formatKwanza } from '@/src/utils/currency'
 
-export default function Services({ services }: { services: any[] }) {
+export default function Services({ services }: { services: Service[] }) {
 	const { theme } = useTheme()
 	const styles = makeStyles(theme)
 	return (
-		<View
-			testID="services-container"
-			style={{
-				flexDirection: 'row',
-				gap: 16,
-				paddingTop: 16,
-				paddingHorizontal: 16,
-			}}
-		>
+		<View testID="services-container" style={styles.grid}>
 			{services.map(item => (
 				<TouchableOpacity
 					key={item.id}
 					testID="service-item"
 					activeOpacity={0.8}
-					style={[styles.containerImage, { flex: 1 }]}
+					accessibilityRole="button"
+					style={styles.card}
 					onPress={() =>
 						router.push({
 							pathname: '/(services)/service-details',
-							params: {
-								id: item.id.toString(),
-								data: JSON.stringify(item),
-								origin: 'home',
-							},
+							params: { id: item.id, origin: 'home' },
 						})
 					}
 				>
-					<FastImage
-						source={{
-							uri: item.image
-								? Image.resolveAssetSource(item.image).uri
-								: undefined,
-						}}
-						style={styles.backgroundImage}
-						resizeMode={FastImage.resizeMode.cover}
-					/>
-					<View style={styles.header}>
-						<View style={styles.headerContainerTop}>
-							<Text style={styles.categoryTitleTop}>10% OFF</Text>
-						</View>
-						<Star rating={item.rating} />
+					<View>
+						<Image
+							source={item.image}
+							style={styles.image}
+							contentFit="cover"
+						/>
+						<Star rating={item.rating} style={styles.star} />
 					</View>
-					<View style={styles.headerContainer}>
-						<Text style={styles.categoryTitle}>{item.name}</Text>
+					<View style={styles.content}>
+						<Text style={styles.name} numberOfLines={2}>
+							{item.name}
+						</Text>
+						<Text style={styles.priceLabel}>A partir de</Text>
+						<Text style={styles.price}>{formatKwanza(item.price)} Kz</Text>
 					</View>
 				</TouchableOpacity>
 			))}
@@ -61,54 +49,49 @@ export default function Services({ services }: { services: any[] }) {
 
 const makeStyles = (theme: Theme) =>
 	StyleSheet.create({
-		containerImage: {
-			flex: 1,
-		},
-		backgroundImage: {
-			width: '100%',
-			height: 180,
-			borderRadius: 20,
-		},
-		header: {
-			position: 'absolute',
-			zIndex: 2,
-			top: 6,
-			left: 6,
-			right: 6,
-			padding: 6,
+		grid: {
 			flexDirection: 'row',
-			alignItems: 'center',
+			flexWrap: 'wrap',
 			justifyContent: 'space-between',
+			rowGap: 16,
+			paddingHorizontal: 16,
 		},
-		headerContainerTop: {
-			backgroundColor: '#FF5959',
-			padding: 4,
-			borderRadius: 14,
-		},
-		headerContainer: {
-			position: 'absolute',
-			left: 0,
-			right: 0,
-			bottom: 0,
-			zIndex: 2,
-			backgroundColor: 'rgba(91, 91, 91, 0.89)',
+		card: {
+			width: '48%',
+			borderRadius: 16,
+			overflow: 'hidden',
 			borderWidth: 1,
-			borderColor: 'rgba(255, 255, 255, 0.2)',
-			padding: 6,
-			borderRadius: 10,
-			marginHorizontal: 7,
-			marginBottom: 7,
+			borderColor: theme.colors.border,
+			backgroundColor: theme.colors.ImputBackgroundColors,
 		},
-		categoryTitleTop: {
-			fontSize: 10,
-			fontFamily: theme.fonts.semibold.fontFamily,
-			color: '#fff',
+		image: {
+			width: '100%',
+			height: 120,
 		},
-
-		categoryTitle: {
-			fontSize: 10,
-			textAlign: 'center',
+		star: {
+			position: 'absolute',
+			top: 8,
+			right: 8,
+		},
+		content: {
+			flex: 1,
+			padding: 12,
+		},
+		name: {
+			flexGrow: 1,
+			fontSize: theme.size.md,
 			fontFamily: theme.fonts.semibold.fontFamily,
-			color: '#fff',
+			color: theme.colors.text,
+			marginBottom: 8,
+		},
+		priceLabel: {
+			fontSize: theme.size.xs,
+			fontFamily: theme.fonts.regular.fontFamily,
+			color: theme.colors.muted,
+		},
+		price: {
+			fontSize: theme.size.md,
+			fontFamily: theme.fonts.bold.fontFamily,
+			color: theme.colors.text,
 		},
 	})

@@ -7,618 +7,34 @@ import {
 	Platform,
 	TextInput,
 	Pressable,
+	NativeScrollEvent,
+	NativeSyntheticEvent,
 } from 'react-native'
 import { TouchableOpacity, Text } from '@/src/components/Themed'
-import FastImage from 'react-native-fast-image'
+import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
 import PlanCard from '@/src/components/ui/PlanCard'
-import { LinearGradient } from 'react-native-linear-gradient'
+import { StatusBar } from 'expo-status-bar'
+import { LinearGradient } from 'expo-linear-gradient'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import ModalMessage from '@/src/components/modal/ModalMessage'
 import { Separator } from '@/src/components/ui/Separator'
 import Star from '@/src/components/ui/Star'
 import { useTheme } from '@/src/hooks/useTheme'
+import { services } from '@/src/constants/services'
 import { Theme } from '@/src/types/theme'
 import { useCheckoutStore } from '@/src/store/store'
-import { Plan } from '@/src/types/plans'
+import { SubPlan } from '@/src/types/plans'
 import ServicesCompleted from '@/src/components/ui/ServicesCompleted'
 import { useShallow } from 'zustand/react/shallow'
 
 const HEADER_HEIGHT = 250
 const HEADER_MIN_HEIGHT = Platform.OS === 'ios' ? 90 : 70
 
-const services = [
-	{
-		id: 1,
-		icon: require('../../../assets/icons/light/empregada_domestica.png'),
-		iconDark: require('../../../assets/icons/dark/empregada_domestica.png'),
-		service: 'Empregada Doméstica',
-		route: '/service-details',
-		name: 'Empregada Doméstica',
-		image: require('../../../assets/empresa/empregada.png'),
-		rating: 4.7,
-		reviews: 124,
-		tags: ['Limpeza', 'Empregada', 'Doméstica', 'Residência'],
-		description:
-			'Profissionais experientes para cuidar da limpeza completa da sua residência. Os preços aplicam-se aos serviços de limpeza de residências e domésticos, com diferentes planos para atender às necessidades.',
-		duration: '2-4h',
-		professionals: 250,
-		services: 2500,
-		benefits: [
-			'Garantia de satisfação',
-			'Profissionais verificados',
-			'Agendamento flexível',
-			'Produtos de qualidade',
-		],
-		activities: [
-			'Limpeza Geral',
-			'Higienização da Roupa',
-			'Limpeza de 4 divisões',
-		],
-		price: 50000,
-		tag: 'Popular',
-		plan: {
-			diario: {
-				id: 1,
-				title: 'Diário',
-				subplan: [
-					{
-						id: 1,
-						title: 'Básico',
-						price: 50000,
-						type: 'Popular',
-						tag: 'Mensal',
-						description: 'Ideal para famílias com um agregado reduzido.',
-						activities: [
-							'Limpeza Geral',
-							'Higienização da Roupa',
-							'Limpeza de 4 divisões',
-						],
-					},
-					{
-						id: 2,
-						title: 'Pro',
-						type: 'Recomendado',
-						price: 65000,
-						description: 'Ideal para famílias com 5 a 6 membros.',
-						activities: [
-							'Tudo do Plano Básico',
-							'Preparo de duas Refeições',
-							'Limpeza de Janelas',
-						],
-					},
-					{
-						id: 3,
-						title: 'Premium',
-						type: 'Melhor Valor',
-						price: 80000,
-						description: 'Ideal para famílias com mais de 6 membros.',
-						activities: [
-							'Tudo do Plano Pro',
-							'Cuidar de Crianças',
-							'Organização de Armários',
-							'Limpeza Profunda',
-						],
-					},
-				],
-			},
-			semanal: {
-				title: 'Mensal',
-				price: 100000,
-			},
-		},
-		comments: [
-			{
-				id: 1,
-				name: 'João Silva',
-				image: 'https://randomuser.me/api/portraits/men/5.jpg',
-				rating: 5,
-				text: 'Excelente serviço, muito profissional e pontual! As limpezas são sempre perfeitas e a equipe é muito atenciosa.',
-				date: '15/03/2023',
-				likes: 12,
-			},
-			{
-				id: 2,
-				name: 'Maria Oliveira',
-				image: 'https://randomuser.me/api/portraits/women/17.jpg',
-				rating: 4,
-				text: 'Muito bom, mas poderia melhorar na pontualidade. A qualidade do serviço é excelente.',
-				date: '22/05/2023',
-				likes: 8,
-			},
-			{
-				id: 3,
-				name: 'Carlos Mendes',
-				image: 'https://randomuser.me/api/portraits/men/32.jpg',
-				rating: 5,
-				text: 'Serviço impecável! A profissional foi muito atenciosa e deixou minha casa extremamente limpa e organizada.',
-				date: '10/07/2023',
-				likes: 15,
-			},
-			{
-				id: 4,
-				name: 'Ana Beatriz',
-				image: 'https://randomuser.me/api/portraits/women/28.jpg',
-				rating: 5,
-				text: 'Contratei o serviço mensal e estou muito satisfeita. Vale cada kwanza investido!',
-				date: '03/09/2023',
-				likes: 9,
-			},
-		],
-	},
-	{
-		id: 2,
-		icon: require('../../../assets/icons/light/limpeza_residencial.png'),
-		iconDark: require('../../../assets/icons/dark/limpeza_residencial.png'),
-		service: 'Limpeza de Residência',
-		route: '/service-details',
-		name: 'Limpeza de Residência',
-		image: require('../../../assets/empresa/empregada.png'),
-		rating: 4.7,
-		reviews: 124,
-		tags: ['Limpeza', 'Empregada', 'Doméstica', 'Residência'],
-		description:
-			'Profissionais experientes para cuidar da limpeza completa da sua residência. Os preços aplicam-se aos serviços de limpeza de residências e domésticos, com diferentes planos para atender às necessidades.',
-		duration: '2-4h',
-		professionals: 250,
-		services: 2500,
-		benefits: [
-			'Garantia de satisfação',
-			'Profissionais verificados',
-			'Agendamento flexível',
-			'Produtos de qualidade',
-		],
-		activities: [
-			'Limpeza Geral',
-			'Higienização da Roupa',
-			'Limpeza de 4 divisões',
-		],
-		price: 50000,
-		tag: 'Popular',
-		plan: {
-			diario: {
-				id: 1,
-				title: 'Diário',
-				subplan: [
-					{
-						id: 1,
-						title: 'Básico',
-						price: 50000,
-						type: 'Popular',
-						tag: 'Mensal',
-						description: 'Ideal para famílias com um agregado reduzido.',
-						activities: [
-							'Limpeza Geral',
-							'Higienização da Roupa',
-							'Limpeza de 4 divisões',
-						],
-					},
-					{
-						id: 2,
-						title: 'Pro',
-						type: 'Recomendado',
-						price: 65000,
-						description: 'Ideal para famílias com 5 a 6 membros.',
-						activities: [
-							'Tudo do Plano Básico',
-							'Preparo de duas Refeições',
-							'Limpeza de Janelas',
-						],
-					},
-					{
-						id: 3,
-						title: 'Premium',
-						type: 'Melhor Valor',
-						price: 80000,
-						description: 'Ideal para famílias com mais de 6 membros.',
-						activities: [
-							'Tudo do Plano Pro',
-							'Cuidar de Crianças',
-							'Organização de Armários',
-							'Limpeza Profunda',
-						],
-					},
-				],
-			},
-			semanal: {
-				title: 'Mensal',
-				price: 100000,
-			},
-		},
-		comments: [
-			{
-				id: 1,
-				name: 'João Silva',
-				image: 'https://randomuser.me/api/portraits/men/5.jpg',
-				rating: 5,
-				text: 'Excelente serviço, muito profissional e pontual! As limpezas são sempre perfeitas e a equipe é muito atenciosa.',
-				date: '15/03/2023',
-				likes: 12,
-			},
-			{
-				id: 2,
-				name: 'Maria Oliveira',
-				image: 'https://randomuser.me/api/portraits/women/17.jpg',
-				rating: 4,
-				text: 'Muito bom, mas poderia melhorar na pontualidade. A qualidade do serviço é excelente.',
-				date: '22/05/2023',
-				likes: 8,
-			},
-			{
-				id: 3,
-				name: 'Carlos Mendes',
-				image: 'https://randomuser.me/api/portraits/men/32.jpg',
-				rating: 5,
-				text: 'Serviço impecável! A profissional foi muito atenciosa e deixou minha casa extremamente limpa e organizada.',
-				date: '10/07/2023',
-				likes: 15,
-			},
-			{
-				id: 4,
-				name: 'Ana Beatriz',
-				image: 'https://randomuser.me/api/portraits/women/28.jpg',
-				rating: 5,
-				text: 'Contratei o serviço mensal e estou muito satisfeita. Vale cada kwanza investido!',
-				date: '03/09/2023',
-				likes: 9,
-			},
-		],
-	},
-	{
-		id: 3,
-		icon: require('../../../assets/icons/light/tratamento_jardim.png'),
-		iconDark: require('../../../assets/icons/dark/tratamento_jardim.png'),
-		service: 'Tratamento de Jardim',
-		route: '/service-details',
-		name: 'Tratamento de Jardim',
-		image: require('../../../assets/empresa/jardim.png'),
-		rating: 4.7,
-		reviews: 124,
-		description:
-			'Profissionais experientes para cuidar da limpeza completa da sua residência. Os preços aplicam-se aos serviços de limpeza de residências e domésticos, com diferentes planos para atender às necessidades.',
-		duration: '2-4h',
-		professionals: 250,
-		services: 2500,
-		benefits: [
-			'Garantia de satisfação',
-			'Profissionais verificados',
-			'Agendamento flexível',
-			'Produtos de qualidade',
-		],
-		activities: [
-			'Limpeza Geral',
-			'Higienização da Roupa',
-			'Limpeza de 4 divisões',
-		],
-		price: 50000,
-		tag: 'Popular',
-		plan: {
-			diario: {
-				id: 1,
-				title: 'Diário',
-				subplan: [
-					{
-						id: 1,
-						title: 'Básico',
-						price: 50000,
-						type: 'Popular',
-						description: 'Ideal para famílias com um agregado reduzido.',
-						activities: [
-							'Limpeza Geral',
-							'Higienização da Roupa',
-							'Limpeza de 4 divisões',
-						],
-					},
-					{
-						id: 2,
-						title: 'Pro',
-						type: 'Recomendado',
-						price: 65000,
-						description: 'Ideal para famílias com 5 a 6 membros.',
-						activities: [
-							'Tudo do Plano Básico',
-							'Preparo de duas Refeições',
-							'Limpeza de Janelas',
-						],
-					},
-					{
-						id: 3,
-						title: 'Premium',
-						type: 'Melhor Valor',
-						price: 80000,
-						description: 'Ideal para famílias com mais de 6 membros.',
-						activities: [
-							'Tudo do Plano Pro',
-							'Cuidar de Crianças',
-							'Organização de Armários',
-							'Limpeza Profunda',
-						],
-					},
-				],
-			},
-			semanal: {
-				title: 'Mensal',
-				price: 100000,
-			},
-		},
-		comments: [
-			{
-				id: 1,
-				name: 'João Silva',
-				image: 'https://randomuser.me/api/portraits/men/5.jpg',
-				rating: 5,
-				text: 'Excelente serviço, muito profissional e pontual! As limpezas são sempre perfeitas e a equipe é muito atenciosa.',
-				date: '15/03/2023',
-				likes: 12,
-			},
-			{
-				id: 2,
-				name: 'Maria Oliveira',
-				image: 'https://randomuser.me/api/portraits/women/17.jpg',
-				rating: 4,
-				text: 'Muito bom, mas poderia melhorar na pontualidade. A qualidade do serviço é excelente.',
-				date: '22/05/2023',
-				likes: 8,
-			},
-			{
-				id: 3,
-				name: 'Carlos Mendes',
-				image: 'https://randomuser.me/api/portraits/men/32.jpg',
-				rating: 5,
-				text: 'Serviço impecável! A profissional foi muito atenciosa e deixou minha casa extremamente limpa e organizada.',
-				date: '10/07/2023',
-				likes: 15,
-			},
-			{
-				id: 4,
-				name: 'Ana Beatriz',
-				image: 'https://randomuser.me/api/portraits/women/28.jpg',
-				rating: 5,
-				text: 'Contratei o serviço mensal e estou muito satisfeita. Vale cada kwanza investido!',
-				date: '03/09/2023',
-				likes: 9,
-			},
-		],
-	},
-	{
-		id: 4,
-		icon: require('../../../assets/icons/light/limpeza_cadeiroes.png'),
-		iconDark: require('../../../assets/icons/dark/limpeza_cadeiroes.png'),
-		service: 'Limpeza de Cadeirões',
-		route: '/service-details',
-		image: require('../../../assets/empresa/cadeiroes.png'),
-		name: 'Limpeza de Cadeirões',
-		tags: ['Limpeza', 'Cadeiroes', 'Cadeirão', 'Residência'],
-		rating: 4.7,
-		reviews: 124,
-		description:
-			'Profissionais experientes para cuidar da limpeza completa da sua residência. Os preços aplicam-se aos serviços de limpeza de residências e domésticos, com diferentes planos para atender às necessidades.',
-		duration: '2-4h',
-		professionals: 250,
-		services: 2500,
-		benefits: [
-			'Garantia de satisfação',
-			'Profissionais verificados',
-			'Agendamento flexível',
-			'Produtos de qualidade',
-		],
-		activities: [
-			'Limpeza Geral',
-			'Higienização da Roupa',
-			'Limpeza de 4 divisões',
-		],
-		price: 50000,
-		tag: 'Popular',
-		plan: {
-			diario: {
-				id: 1,
-				title: 'Diário',
-				subplan: [
-					{
-						id: 1,
-						title: 'Básico',
-						price: 50000,
-						type: 'Popular',
-						description: 'Ideal para famílias com um agregado reduzido.',
-						activities: [
-							'Limpeza Geral',
-							'Higienização da Roupa',
-							'Limpeza de 4 divisões',
-						],
-					},
-					{
-						id: 2,
-						title: 'Pro',
-						type: 'Recomendado',
-						price: 65000,
-						description: 'Ideal para famílias com 5 a 6 membros.',
-						activities: [
-							'Tudo do Plano Básico',
-							'Preparo de duas Refeições',
-							'Limpeza de Janelas',
-						],
-					},
-					{
-						id: 3,
-						title: 'Premium',
-						type: 'Melhor Valor',
-						price: 80000,
-						description: 'Ideal para famílias com mais de 6 membros.',
-						activities: [
-							'Tudo do Plano Pro',
-							'Cuidar de Crianças',
-							'Organização de Armários',
-							'Limpeza Profunda',
-						],
-					},
-				],
-			},
-			semanal: {
-				title: 'Mensal',
-				price: 100000,
-			},
-		},
-		comments: [
-			{
-				id: 1,
-				name: 'João Silva',
-				image: 'https://randomuser.me/api/portraits/men/5.jpg',
-				rating: 5,
-				text: 'Excelente serviço, muito profissional e pontual! As limpezas são sempre perfeitas e a equipe é muito atenciosa.',
-				date: '15/03/2023',
-				likes: 12,
-			},
-			{
-				id: 2,
-				name: 'Maria Oliveira',
-				image: 'https://randomuser.me/api/portraits/women/17.jpg',
-				rating: 4,
-				text: 'Muito bom, mas poderia melhorar na pontualidade. A qualidade do serviço é excelente.',
-				date: '22/05/2023',
-				likes: 8,
-			},
-			{
-				id: 3,
-				name: 'Carlos Mendes',
-				image: 'https://randomuser.me/api/portraits/men/32.jpg',
-				rating: 5,
-				text: 'Serviço impecável! A profissional foi muito atenciosa e deixou minha casa extremamente limpa e organizada.',
-				date: '10/07/2023',
-				likes: 15,
-			},
-			{
-				id: 4,
-				name: 'Ana Beatriz',
-				image: 'https://randomuser.me/api/portraits/women/28.jpg',
-				rating: 5,
-				text: 'Contratei o serviço mensal e estou muito satisfeita. Vale cada kwanza investido!',
-				date: '03/09/2023',
-				likes: 9,
-			},
-		],
-	},
-	{
-		id: 5,
-		icon: require('../../../assets/icons/light/limpeza_empresa.png'),
-		iconDark: require('../../../assets/icons/dark/limpeza_empresa.png'),
-		service: 'Limpeza Empresarial',
-		route: '/service-details',
-		image: require('../../../assets/empresa/empresa.png'),
-		name: 'Limpeza Empresarial',
-		rating: 4.7,
-		reviews: 124,
-		tags: ['Limpeza', 'Empresa', 'Empresarial'],
-		description:
-			'Profissionais experientes para cuidar da limpeza completa da sua residência. Os preços aplicam-se aos serviços de limpeza de residências e domésticos, com diferentes planos para atender às necessidades.',
-		duration: '2-4h',
-		professionals: 250,
-		services: 2500,
-		benefits: [
-			'Garantia de satisfação',
-			'Profissionais verificados',
-			'Agendamento flexível',
-			'Produtos de qualidade',
-		],
-		activities: [
-			'Limpeza Geral',
-			'Higienização da Roupa',
-			'Limpeza de 4 divisões',
-		],
-		price: 50000,
-		tag: 'Popular',
-		plan: {
-			diario: {
-				id: 1,
-				title: 'Diário',
-				subplan: [
-					{
-						id: 1,
-						title: 'Básico',
-						price: 50000,
-						type: 'Popular',
-						description: 'Ideal para famílias com um agregado reduzido.',
-						activities: [
-							'Limpeza Geral',
-							'Higienização da Roupa',
-							'Limpeza de 4 divisões',
-						],
-					},
-					{
-						id: 2,
-						title: 'Pro',
-						type: 'Recomendado',
-						price: 65000,
-						description: 'Ideal para famílias com 5 a 6 membros.',
-						activities: [
-							'Tudo do Plano Básico',
-							'Preparo de duas Refeições',
-							'Limpeza de Janelas',
-						],
-					},
-					{
-						id: 3,
-						title: 'Premium',
-						type: 'Melhor Valor',
-						price: 80000,
-						description: 'Ideal para famílias com mais de 6 membros.',
-						activities: [
-							'Tudo do Plano Pro',
-							'Cuidar de Crianças',
-							'Organização de Armários',
-							'Limpeza Profunda',
-						],
-					},
-				],
-			},
-			semanal: {
-				title: 'Mensal',
-				price: 100000,
-			},
-		},
-		comments: [
-			{
-				id: 1,
-				name: 'João Silva',
-				image: 'https://randomuser.me/api/portraits/men/5.jpg',
-				rating: 5,
-				text: 'Excelente serviço, muito profissional e pontual! As limpezas são sempre perfeitas e a equipe é muito atenciosa.',
-				date: '15/03/2023',
-				likes: 12,
-			},
-			{
-				id: 2,
-				name: 'Maria Oliveira',
-				image: 'https://randomuser.me/api/portraits/women/17.jpg',
-				rating: 4,
-				text: 'Muito bom, mas poderia melhorar na pontualidade. A qualidade do serviço é excelente.',
-				date: '22/05/2023',
-				likes: 8,
-			},
-			{
-				id: 3,
-				name: 'Carlos Mendes',
-				image: 'https://randomuser.me/api/portraits/men/32.jpg',
-				rating: 5,
-				text: 'Serviço impecável! A profissional foi muito atenciosa e deixou minha casa extremamente limpa e organizada.',
-				date: '10/07/2023',
-				likes: 15,
-			},
-			{
-				id: 4,
-				name: 'Ana Beatriz',
-				image: 'https://randomuser.me/api/portraits/women/28.jpg',
-				rating: 5,
-				text: 'Contratei o serviço mensal e estou muito satisfeita. Vale cada kwanza investido!',
-				date: '03/09/2023',
-				likes: 9,
-			},
-		],
-	},
-]
-
 export default function ServiceDetailsScreen() {
 	const [isMonthly, setIsMonthly] = useState(false)
 	const [showAllReviews, setShowAllReviews] = useState(false)
+	const [collapsed, setCollapsed] = useState(false)
 	const scrollY = useRef(new Animated.Value(0)).current
 	const insets = useSafeAreaInsets()
 	const [liked, setLiked] = useState(false)
@@ -635,13 +51,16 @@ export default function ServiceDetailsScreen() {
 	const service = services.find(s => s.id === serviceId) || services[0]
 	const setPlan = useCheckoutStore(useShallow(state => state.setPlan))
 
-	const handlePlanSelection = (plan: Plan) => {
-		setPlan(plan)
-		router.push('/(checkout)/address-select')
-	}
-
 	const getPrice = (basePrice: number) => {
 		return isMonthly ? basePrice * 0.8 : basePrice // 20% desconto para planos mensais
+	}
+
+	const handlePlanSelection = (plan: SubPlan) => {
+		const period = isMonthly
+			? service.plan.mensal.title
+			: service.plan.diario.title
+		setPlan({ ...plan, price: getPrice(plan.price), period })
+		router.push('/(checkout)/address-select')
 	}
 
 	const renderRating = (rating: number) => {
@@ -732,6 +151,8 @@ export default function ServiceDetailsScreen() {
 	return (
 		<>
 			<View style={styles.container}>
+				{/* Sobre a foto escura a hora tem de ser clara. */}
+				<StatusBar style={collapsed && !theme.dark ? 'dark' : 'light'} />
 				<Animated.View
 					style={[
 						styles.stickyHeader,
@@ -768,7 +189,11 @@ export default function ServiceDetailsScreen() {
 					scrollEventThrottle={16}
 					onScroll={Animated.event(
 						[{ nativeEvent: { contentOffset: { y: scrollY } } }],
-						{ useNativeDriver: false },
+						{
+							useNativeDriver: false,
+							listener: (e: NativeSyntheticEvent<NativeScrollEvent>) =>
+								setCollapsed(e.nativeEvent.contentOffset.y > 75),
+						},
 					)}
 					contentContainerStyle={{ paddingTop: 0 }}
 				>
@@ -786,10 +211,10 @@ export default function ServiceDetailsScreen() {
 								transform: [{ scale: imageScale }],
 							}}
 						>
-							<FastImage
+							<Image
 								source={service.image}
 								style={styles.headerImage}
-								resizeMode={FastImage.resizeMode.cover}
+								contentFit="cover"
 							/>
 						</Animated.View>
 						<LinearGradient
@@ -797,6 +222,8 @@ export default function ServiceDetailsScreen() {
 							style={styles.gradient}
 						/>
 						<TouchableOpacity
+							type="tertiary"
+							accessibilityLabel="Voltar"
 							style={[styles.backButton, { top: insets.top + 10 }]}
 							onPress={() => router.back()}
 						>
@@ -899,76 +326,21 @@ export default function ServiceDetailsScreen() {
 						</View>
 						<Separator text="Benefícios" />
 						<View style={styles.benefitsSection}>
-							{service.benefits
-								.reduce<Array<Array<(typeof service.benefits)[0]>>>(
-									(rows, item, index) => {
-										if (index % 2 === 0) {
-											rows.push([item])
-										} else {
-											rows[rows.length - 1].push(item)
-										}
-										return rows
-									},
-									[],
-								)
-								.map((row, rowIndex) => (
-									<View style={styles.benefitRow} key={rowIndex}>
-										{row.map((benefit, index) => (
-											<View style={styles.benefitItem} key={index}>
-												<Ionicons
-													name="shield-checkmark"
-													size={20}
-													color={theme.colors.primary}
-												/>
-												<Text style={styles.benefitText}>{benefit}</Text>
-											</View>
-										))}
-									</View>
-								))}
-
-							<View style={styles.benefitRow}>
-								<View style={styles.benefitItem}>
+							{service.benefits.map(benefit => (
+								<View style={styles.benefitItem} key={benefit}>
 									<Ionicons
 										name="shield-checkmark"
-										size={24}
+										size={20}
 										color={theme.colors.primary}
 									/>
-									<Text style={styles.benefitText}>Garantia de satisfação</Text>
+									<Text style={styles.benefitText}>{benefit}</Text>
 								</View>
-								<View style={styles.benefitItem}>
-									<Ionicons
-										name="people"
-										size={24}
-										color={theme.colors.primary}
-									/>
-									<Text style={styles.benefitText}>
-										Profissionais verificados
-									</Text>
-								</View>
-							</View>
-							<View style={styles.benefitRow}>
-								<View style={styles.benefitItem}>
-									<Ionicons
-										name="calendar"
-										size={24}
-										color={theme.colors.primary}
-									/>
-									<Text style={styles.benefitText}>Agendamento flexível</Text>
-								</View>
-								<View style={styles.benefitItem}>
-									<Ionicons
-										name="sparkles"
-										size={24}
-										color={theme.colors.primary}
-									/>
-									<Text style={styles.benefitText}>Produtos de qualidade</Text>
-								</View>
-							</View>
+							))}
 						</View>
 
 						<Separator text="Serviços realizados" />
 
-						<ServicesCompleted services={services.slice(0, 2)} />
+						<ServicesCompleted services={services.slice(1, 3)} />
 
 						<Separator text="Planos disponíveis" />
 						<View style={styles.periodSelector}>
@@ -997,7 +369,7 @@ export default function ServiceDetailsScreen() {
 										isMonthly && styles.periodOptionActive,
 									]}
 								>
-									{service.plan.semanal.title}
+									{service.plan.mensal.title}
 								</Text>
 							</TouchableOpacity>
 						</View>
@@ -1030,7 +402,7 @@ export default function ServiceDetailsScreen() {
 						<View style={styles.reviewSection}>
 							{visibleReviews.map(review => (
 								<View key={review.id} style={styles.reviewItem}>
-									<FastImage
+									<Image
 										source={{ uri: review.image }}
 										style={styles.userImage}
 									/>
@@ -1269,6 +641,7 @@ const useStyles = (theme: Theme) =>
 			marginBottom: 12,
 		},
 		benefitsSection: {
+			gap: 12,
 			marginHorizontal: 16,
 			padding: 16,
 			borderRadius: 12,
@@ -1279,18 +652,12 @@ const useStyles = (theme: Theme) =>
 			shadowRadius: 1,
 			borderWidth: 1,
 		},
-		benefitRow: {
-			flexDirection: 'row',
-			justifyContent: 'space-between',
-			marginTop: 12,
-		},
 		benefitItem: {
 			flexDirection: 'row',
 			alignItems: 'center',
-			flex: 1,
 		},
 		benefitText: {
-			fontSize: theme.size.xs,
+			fontSize: theme.size.xsB,
 			fontFamily: theme.fonts.medium.fontFamily,
 			color: theme.colors.text,
 			marginLeft: 8,
@@ -1310,7 +677,7 @@ const useStyles = (theme: Theme) =>
 			paddingVertical: 4,
 			fontSize: theme.size.sm,
 			fontFamily: theme.fonts.bold.fontFamily,
-			color: '#666',
+			color: theme.colors.muted,
 		},
 		periodOptionActive: {
 			color: theme.colors.primary,

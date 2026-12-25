@@ -44,6 +44,7 @@ const mockTheme: Theme = {
 		black: '#000000',
 		disabled: '#C7C7CC',
 		error: '#FF3B30',
+		onPrimary: '#0D0D12',
 	},
 	fonts: {
 		light: {
@@ -95,12 +96,11 @@ const renderWithTheme = (component: React.ReactElement) => {
 describe('StatusCheckout', () => {
 	const defaultProps = {
 		status: 'Test Status',
-		colorIcon: '#007AFF',
 		number: 1,
 	}
 
-	it('renders correctly with default props', () => {
-		renderWithTheme(<StatusCheckout {...defaultProps} />)
+	it('renders correctly with default props', async () => {
+		await renderWithTheme(<StatusCheckout {...defaultProps} />)
 
 		expect(screen.getByTestId('status-container')).toBeTruthy()
 		expect(screen.getByTestId('number-container')).toBeTruthy()
@@ -108,43 +108,43 @@ describe('StatusCheckout', () => {
 		expect(screen.getByTestId('status-text')).toBeTruthy()
 	})
 
-	it('displays the correct status text', () => {
-		renderWithTheme(<StatusCheckout {...defaultProps} />)
+	it('displays the correct status text', async () => {
+		await renderWithTheme(<StatusCheckout {...defaultProps} />)
 
 		expect(screen.getByTestId('status-text')).toHaveTextContent('Test Status')
 	})
 
-	it('displays the correct number', () => {
-		renderWithTheme(<StatusCheckout {...defaultProps} />)
+	it('displays the correct number', async () => {
+		await renderWithTheme(<StatusCheckout {...defaultProps} />)
 
 		expect(screen.getByTestId('number-text')).toHaveTextContent('1')
 	})
 
-	it('renders with different status text', () => {
+	it('renders with different status text', async () => {
 		const customProps = {
 			...defaultProps,
 			status: 'Custom Status Message',
 		}
-		renderWithTheme(<StatusCheckout {...customProps} />)
+		await renderWithTheme(<StatusCheckout {...customProps} />)
 
 		expect(screen.getByTestId('status-text')).toHaveTextContent(
 			'Custom Status Message',
 		)
 	})
 
-	it('renders with different number', () => {
+	it('renders with different number', async () => {
 		const customProps = {
 			...defaultProps,
 			number: 5,
 		}
-		renderWithTheme(<StatusCheckout {...customProps} />)
+		await renderWithTheme(<StatusCheckout {...customProps} />)
 
 		expect(screen.getByTestId('number-text')).toHaveTextContent('5')
 	})
 
-	it('applies custom styleText prop', () => {
+	it('applies custom styleText prop', async () => {
 		const customStyle = { color: '#FF0000' }
-		renderWithTheme(
+		await renderWithTheme(
 			<StatusCheckout {...defaultProps} styleText={customStyle} />,
 		)
 
@@ -152,9 +152,9 @@ describe('StatusCheckout', () => {
 		expect(statusText.props.style).toContainEqual(customStyle)
 	})
 
-	it('applies custom styleNumber prop', () => {
+	it('applies custom styleNumber prop', async () => {
 		const customStyle = { fontSize: 16 }
-		renderWithTheme(
+		await renderWithTheme(
 			<StatusCheckout {...defaultProps} styleNumber={customStyle} />,
 		)
 
@@ -162,8 +162,8 @@ describe('StatusCheckout', () => {
 		expect(numberText.props.style).toContainEqual(customStyle)
 	})
 
-	it('has correct container layout', () => {
-		renderWithTheme(<StatusCheckout {...defaultProps} />)
+	it('has correct container layout', async () => {
+		await renderWithTheme(<StatusCheckout {...defaultProps} />)
 
 		const container = screen.getByTestId('status-container')
 		expect(container.props.style).toEqual(
@@ -175,8 +175,8 @@ describe('StatusCheckout', () => {
 		)
 	})
 
-	it('has correct number container styling', () => {
-		renderWithTheme(<StatusCheckout {...defaultProps} />)
+	it('has correct number container styling', async () => {
+		await renderWithTheme(<StatusCheckout {...defaultProps} />)
 
 		const numberContainer = screen.getByTestId('number-container')
 		expect(numberContainer.props.style).toEqual(
@@ -195,8 +195,8 @@ describe('StatusCheckout', () => {
 		)
 	})
 
-	it('has correct status text styling', () => {
-		renderWithTheme(<StatusCheckout {...defaultProps} />)
+	it('has correct status text styling', async () => {
+		await renderWithTheme(<StatusCheckout {...defaultProps} />)
 
 		const statusText = screen.getByTestId('status-text')
 		expect(statusText.props.style).toEqual(
@@ -211,8 +211,8 @@ describe('StatusCheckout', () => {
 		)
 	})
 
-	it('has correct number text styling', () => {
-		renderWithTheme(<StatusCheckout {...defaultProps} />)
+	it('has correct number text styling', async () => {
+		await renderWithTheme(<StatusCheckout {...defaultProps} />)
 
 		const numberText = screen.getByTestId('number-text')
 		expect(numberText.props.style).toEqual(
@@ -226,42 +226,42 @@ describe('StatusCheckout', () => {
 		)
 	})
 
-	it('renders with zero number', () => {
+	it('renders with zero number', async () => {
 		const customProps = {
 			...defaultProps,
 			number: 0,
 		}
-		renderWithTheme(<StatusCheckout {...customProps} />)
+		await renderWithTheme(<StatusCheckout {...customProps} />)
 
 		expect(screen.getByTestId('number-text')).toHaveTextContent('0')
 	})
 
-	it('renders with large number', () => {
+	it('renders with large number', async () => {
 		const customProps = {
 			...defaultProps,
 			number: 999,
 		}
-		renderWithTheme(<StatusCheckout {...customProps} />)
+		await renderWithTheme(<StatusCheckout {...customProps} />)
 
 		expect(screen.getByTestId('number-text')).toHaveTextContent('999')
 	})
 
-	it('renders with empty status string', () => {
+	it('renders with empty status string', async () => {
 		const customProps = {
 			...defaultProps,
 			status: '',
 		}
-		renderWithTheme(<StatusCheckout {...customProps} />)
+		await renderWithTheme(<StatusCheckout {...customProps} />)
 
 		expect(screen.getByTestId('status-text')).toHaveTextContent('')
 	})
 
-	it('renders with special characters in status', () => {
+	it('renders with special characters in status', async () => {
 		const customProps = {
 			...defaultProps,
 			status: 'Status with @#$%^&*()',
 		}
-		renderWithTheme(<StatusCheckout {...customProps} />)
+		await renderWithTheme(<StatusCheckout {...customProps} />)
 
 		expect(screen.getByTestId('status-text')).toHaveTextContent(
 			'Status with @#$%^&*()',

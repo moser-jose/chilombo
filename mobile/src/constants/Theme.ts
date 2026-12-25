@@ -15,6 +15,7 @@ export default {
 			colorIconInput: 'rgba(50, 52, 55, 0.64)',
 			secondaryMuted: 'rgba(136, 133, 135, 0.14)',
 			primary: '#da6c18',
+			onPrimary: '#0D0D12',
 			secondary: 'rgba(6,23,74,.4)',
 			card: 'rgba(187, 184, 186, 0.03)',
 			border: 'rgba(39, 39, 41, 0.11)',
@@ -52,6 +53,7 @@ export default {
 			ImputBackgroundColors: '#1A1B25', //'rgba(61, 58, 58, 0.32)',
 			colorIconInput: 'rgba(255, 255, 255, 0.59)',
 			primary: '#da6c18',
+			onPrimary: '#0D0D12',
 			card: 'rgba(187, 184, 186, 0.03)',
 			border: 'rgb(39, 39, 41)',
 			notification: 'rgb(255, 69, 58)',
@@ -79,8 +81,8 @@ export default {
 
 	card: 'rgba(187, 184, 186, 0.03)',
 	text: 'rgba(255, 255, 255, 0.77)',
-	error: 'rgba(190, 38, 24, 0.81)',
-	success: 'rgba(0, 255, 0, 0.62)',
-	warning: 'rgba(255, 165, 0, 0.62)',
-	orange: 'rgba(255, 165, 0, 0.62)',
+	error: '#D93A26',
+	success: '#1E9E5A',
+	warning: '#D98A00',
+	orange: '#DA6C18',
 }

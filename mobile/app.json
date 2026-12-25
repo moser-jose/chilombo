@@ -4,19 +4,19 @@
 		"slug": "chilombo",
 		"version": "1.0.1",
 		"orientation": "portrait",
-		"icon": {
-			"light": "./assets/icons/logo/ios-light.png",
-			"dark": "./assets/icons/logo/ios-dark.png",
-			"tinted": "./assets/icons/logo/ios-tinted.png"
-		},
+		"icon": "./assets/icons/logo/ios-light.png",
 		"scheme": "chilombo",
 		"userInterfaceStyle": "automatic",
-		"newArchEnabled": true,
 		"ios": {
 			"supportsTablet": true,
 			"bundleIdentifier": "com.mosmmy.chilombo",
 			"infoPlist": {
 				"UIBackgroundModes": ["location"]
+			},
+			"icon": {
+				"light": "./assets/icons/logo/ios-light.png",
+				"dark": "./assets/icons/logo/ios-dark.png",
+				"tinted": "./assets/icons/logo/ios-tinted.png"
 			}
 		},
 		"android": {
@@ -49,11 +49,29 @@
 			[
 				"expo-location",
 				{
-					"locationAlwaysAndWhenInUsePermission": "Allow $(PRODUCT_NAME) to use your location."
+					"locationAlwaysAndWhenInUsePermission": "O $(PRODUCT_NAME) usa a sua localização para mostrar serviços perto de si.",
+					"locationWhenInUsePermission": "O $(PRODUCT_NAME) usa a sua localização para mostrar serviços perto de si."
 				}
 			],
 			"expo-secure-store",
-			"expo-font"
+			"expo-font",
+			[
+				"@clerk/expo",
+				{
+					"appleSignIn": false
+				}
+			],
+			"expo-image",
+			"expo-status-bar",
+			"expo-web-browser",
+			[
+				"expo-image-picker",
+				{
+					"photosPermission": "O $(PRODUCT_NAME) acede às suas fotos para o perfil e os comprovantes de pagamento.",
+					"cameraPermission": false,
+					"microphonePermission": false
+				}
+			]
 		],
 		"experiments": {
 			"typedRoutes": true

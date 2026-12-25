@@ -58,29 +58,17 @@ export const Fonts = Platform.select({
 		} as FontStyle,
 	},
 	default: {
-		light: {
-			fontFamily: 'sans-serif',
-			fontWeight: 'normal',
-		} as FontStyle,
+		light: { fontFamily: 'PoppinsLight', fontWeight: 'normal' } as FontStyle,
 		regular: {
-			fontFamily: 'sans-serif',
+			fontFamily: 'PoppinsRegular',
 			fontWeight: 'normal',
 		} as FontStyle,
-		medium: {
-			fontFamily: 'sans-serif-medium',
-			fontWeight: 'normal',
-		} as FontStyle,
+		medium: { fontFamily: 'PoppinsMedium', fontWeight: 'normal' } as FontStyle,
 		semibold: {
-			fontFamily: 'sans-serif',
-			fontWeight: '600',
+			fontFamily: 'PoppinsSemiBold',
+			fontWeight: 'normal',
 		} as FontStyle,
-		bold: {
-			fontFamily: 'sans-serif',
-			fontWeight: '700',
-		} as FontStyle,
-		heavy: {
-			fontFamily: 'sans-serif',
-			fontWeight: '800',
-		} as FontStyle,
+		bold: { fontFamily: 'PoppinsBold', fontWeight: 'normal' } as FontStyle,
+		heavy: { fontFamily: 'PoppinsBold', fontWeight: 'normal' } as FontStyle,
 	},
 } as const satisfies Record<string, FontsType>)

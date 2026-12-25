@@ -1,20 +1,16 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 import React from 'react'
-import { Redirect, router, Stack, Tabs } from 'expo-router'
+import { ColorValue } from 'react-native'
+import { Tabs } from 'expo-router'
 
-import { useClientOnlyValue } from '@/src/components/useClientOnlyValue'
 import { HomeSVG } from '@/src/components/svg/HomeSvg'
 import { SVGProps } from '@/src/types/SVGProps'
 import { CategorySVG } from '@/src/components/svg/CategorySVG'
 import { MyServicesSVG } from '@/src/components/svg/MyServices'
-import { useUser } from '@clerk/clerk-expo'
 import { SettingsSVG } from '@/src/components/svg/SettingsSvg'
 import { useTheme } from '@/src/hooks/useTheme'
-import { TouchableOpacity } from 'react-native'
-import { Ionicons } from '@expo/vector-icons'
 
 function TabBarIcon(props: {
-	color: string
+	color: ColorValue
 	height?: number
 	width?: number
 	Component: React.FC<SVGProps>
@@ -25,20 +21,15 @@ function TabBarIcon(props: {
 
 export default function TabLayout() {
 	const { theme } = useTheme()
-	const { user } = useUser()
-
-	if (!user) {
-		return <Redirect href="/(auth)" />
-	}
 
 	return (
 		<Tabs
 			screenOptions={{
 				tabBarActiveTintColor: theme.colors.tabBarActiveTintColor,
+				tabBarInactiveTintColor: theme.colors.muted,
 				tabBarStyle: {
 					backgroundColor: theme.colors.tabBarBackgroundColor,
 				},
-				//headerShown: useClientOnlyValue(false, true),
 				tabBarLabelStyle: {
 					fontFamily: theme.fonts.medium.fontFamily,
 				},

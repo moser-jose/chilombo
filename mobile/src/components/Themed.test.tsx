@@ -1,10 +1,6 @@
 import React from 'react'
 import { render, fireEvent } from '@testing-library/react-native'
-import {
-	Text,
-	TextInput, View,
-	TouchableOpacity
-} from './Themed'
+import { Text, TextInput, View, TouchableOpacity } from './Themed'
 import { Theme } from '@/src/types/theme'
 
 // Mock theme for testing
@@ -41,6 +37,7 @@ const mockTheme: Theme = {
 		black: '#000000',
 		disabled: '#C7C7CC',
 		error: '#FF3B30',
+		onPrimary: '#0D0D12',
 	},
 	fonts: {
 		light: { fontFamily: 'System', fontWeight: '300' },
@@ -106,15 +103,15 @@ describe('Themed Components', () => {
 	})
 
 	describe('Text', () => {
-		it('renders text with theme colors', () => {
-			const { getByText } = renderWithTheme(<Text>Hello World</Text>)
+		it('renders text with theme colors', async () => {
+			const { getByText } = await renderWithTheme(<Text>Hello World</Text>)
 			const textElement = getByText('Hello World')
 			expect(textElement).toBeTruthy()
 		})
 
-		it('applies custom style', () => {
+		it('applies custom style', async () => {
 			const customStyle = { fontSize: 20 }
-			const { getByText } = renderWithTheme(
+			const { getByText } = await renderWithTheme(
 				<Text style={customStyle}>Styled Text</Text>,
 			)
 			const textElement = getByText('Styled Text')
@@ -130,43 +127,43 @@ describe('Themed Components', () => {
 			onChangeText: jest.fn(),
 		}
 
-		it('renders text input with placeholder', () => {
-			const { getByPlaceholderText } = renderWithTheme(
+		it('renders text input with placeholder', async () => {
+			const { getByPlaceholderText } = await renderWithTheme(
 				<TextInput {...defaultProps} />,
 			)
 			const input = getByPlaceholderText('Enter text')
 			expect(input).toBeTruthy()
 		})
 
-		it('renders with label', () => {
-			const { getByText } = renderWithTheme(
+		it('renders with label', async () => {
+			const { getByText } = await renderWithTheme(
 				<TextInput {...defaultProps} label="Name" />,
 			)
 			const label = getByText('Name')
 			expect(label).toBeTruthy()
 		})
 
-		it('calls onChangeText when text changes', () => {
+		it('calls onChangeText when text changes', async () => {
 			const onChangeText = jest.fn()
-			const { getByPlaceholderText } = renderWithTheme(
+			const { getByPlaceholderText } = await renderWithTheme(
 				<TextInput {...defaultProps} onChangeText={onChangeText} />,
 			)
 			const input = getByPlaceholderText('Enter text')
-			fireEvent.changeText(input, 'new text')
+			await fireEvent.changeText(input, 'new text')
 			expect(onChangeText).toHaveBeenCalledWith('new text')
 		})
 	})
 
 	describe('View', () => {
-		it('renders view with theme background', () => {
-			const { getByTestId } = renderWithTheme(<View testID="test-view" />)
+		it('renders view with theme background', async () => {
+			const { getByTestId } = await renderWithTheme(<View testID="test-view" />)
 			const view = getByTestId('test-view')
 			expect(view).toBeTruthy()
 		})
 
-		it('applies custom style', () => {
+		it('applies custom style', async () => {
 			const customStyle = { padding: 10 }
-			const { getByTestId } = renderWithTheme(
+			const { getByTestId } = await renderWithTheme(
 				<View testID="test-view" style={customStyle} />,
 			)
 			const view = getByTestId('test-view')
@@ -175,24 +172,26 @@ describe('Themed Components', () => {
 	})
 
 	describe('TouchableOpacity', () => {
-		it('renders button with primary style', () => {
+		it('renders button with primary style', async () => {
 			const onPress = jest.fn()
-			const { getByText } = renderWithTheme(
-				<TouchableOpacity onPress={onPress}><Text>Press Me</Text></TouchableOpacity>,
-			)
-			const button = getByText('Press Me')
-			expect(button).toBeTruthy()
-		})
-
-		it('calls onPress when pressed', () => {
-			const onPress = jest.fn()
-			const { getByText } = renderWithTheme(
+			const { getByText } = await renderWithTheme(
 				<TouchableOpacity onPress={onPress}>
 					<Text>Press Me</Text>
 				</TouchableOpacity>,
 			)
 			const button = getByText('Press Me')
-			fireEvent.press(button)
+			expect(button).toBeTruthy()
+		})
+
+		it('calls onPress when pressed', async () => {
+			const onPress = jest.fn()
+			const { getByText } = await renderWithTheme(
+				<TouchableOpacity onPress={onPress}>
+					<Text>Press Me</Text>
+				</TouchableOpacity>,
+			)
+			const button = getByText('Press Me')
+			await fireEvent.press(button)
 			expect(onPress).toHaveBeenCalled()
 		})
 	})

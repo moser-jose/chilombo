@@ -1,40 +1,20 @@
-import { useEffect } from 'react'
 import { useColorScheme } from 'react-native'
+import Theme from '../constants/Theme'
 import { useThemeStore } from '../store/store'
-import { useShallow } from 'zustand/react/shallow'
+import { Theme as ThemeType } from '../types/theme'
 
 export const useTheme = () => {
 	const deviceTheme = useColorScheme()
-	const {
-		themePreference,
-		effectiveTheme,
-		isSystemTheme,
-		theme,
-		navigationTheme,
-		setThemePreference,
-		updateEffectiveTheme,
-	} = useThemeStore(
-		useShallow(state => ({
-			themePreference: state.themePreference,
-			effectiveTheme: state.effectiveTheme,
-			isSystemTheme: state.isSystemTheme,
-			theme: state.theme,
-			navigationTheme: state.navigationTheme,
-			setThemePreference: state.setThemePreference,
-			updateEffectiveTheme: state.updateEffectiveTheme,
-		})),
-	)
+	const themePreference = useThemeStore(state => state.themePreference)
+	const setThemePreference = useThemeStore(state => state.setThemePreference)
 
-	useEffect(() => {
-		updateEffectiveTheme(deviceTheme || 'light')
-	}, [deviceTheme, updateEffectiveTheme])
+	const effectiveTheme: 'light' | 'dark' =
+		themePreference === 'system'
+			? deviceTheme === 'dark'
+				? 'dark'
+				: 'light'
+			: themePreference
+	const theme: ThemeType = Theme[effectiveTheme]
 
-	return {
-		themePreference,
-		effectiveTheme,
-		isSystemTheme,
-		setThemePreference,
-		theme,
-		navigationTheme,
-	}
+	return { themePreference, setThemePreference, effectiveTheme, theme }
 }

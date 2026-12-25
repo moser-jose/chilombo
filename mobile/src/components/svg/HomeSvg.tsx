@@ -3,7 +3,7 @@ import React from 'react'
 import { SVGProps } from '@/src/types/SVGProps'
 import Svg, { Path } from 'react-native-svg'
 
-export const HomeSVG: React.FC<SVGProps<SVGSVGElement>> = ({
+export const HomeSVG: React.FC<SVGProps> = ({
 	color,
 	style,
 	width = 22,

@@ -9,11 +9,14 @@ import {
 	FlatList,
 	Animated,
 	Platform,
+	NativeScrollEvent,
+	NativeSyntheticEvent,
 } from 'react-native'
-import FastImage from 'react-native-fast-image'
+import { Image } from 'expo-image'
 import { Ionicons, MaterialIcons, FontAwesome } from '@expo/vector-icons'
 import { FontSize } from '@/src/constants/FontSize'
-import { LinearGradient } from 'react-native-linear-gradient'
+import { StatusBar } from 'expo-status-bar'
+import { LinearGradient } from 'expo-linear-gradient'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import ModalMessage from '@/src/components/modal/ModalMessage'
 import { Separator } from '@/src/components/ui/Separator'
@@ -110,7 +113,7 @@ const completedServicesData = [
 		id: 2,
 		title: 'Limpeza de Tapetes',
 		mainImage:
-			'https://images.unsplash.com/photo-1603848198135-5ace8c4a91c3?q=80&w=1374&auto=format&fit=crop',
+			'https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?q=80&w=1374&auto=format&fit=crop',
 		stars: 4.7,
 		likes: 98,
 		address: 'Cidade Alta, Huambo, HBO',
@@ -136,7 +139,7 @@ const completedServicesData = [
 			},
 		],
 		workImages: [
-			'https://images.unsplash.com/photo-1603848198135-5ace8c4a91c3?q=80&w=1374&auto=format&fit=crop',
+			'https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?q=80&w=1374&auto=format&fit=crop',
 			'https://images.unsplash.com/photo-1588854337221-4cf9fa96059c?q=80&w=1470&auto=format&fit=crop',
 			'https://images.unsplash.com/photo-1558997519-83ea9252edf8?q=80&w=1470&auto=format&fit=crop',
 		],
@@ -251,6 +254,7 @@ export default function CompletedServiceDetailScreen() {
 	const [liked, setLiked] = useState(false)
 	const [userRating, setUserRating] = useState(0)
 	const [showRatingModal, setShowRatingModal] = useState(false)
+	const [collapsed, setCollapsed] = useState(false)
 	const scrollY = useRef(new Animated.Value(0)).current
 	const insets = useSafeAreaInsets()
 
@@ -353,6 +357,8 @@ export default function CompletedServiceDetailScreen() {
 				}}
 			/>
 			<View style={styles.container}>
+				{/* Sobre a foto escura a hora tem de ser clara. */}
+				<StatusBar style={collapsed && !theme.dark ? 'dark' : 'light'} />
 				<Animated.View
 					style={[
 						styles.stickyHeader,
@@ -388,7 +394,11 @@ export default function CompletedServiceDetailScreen() {
 					scrollEventThrottle={16}
 					onScroll={Animated.event(
 						[{ nativeEvent: { contentOffset: { y: scrollY } } }],
-						{ useNativeDriver: false },
+						{
+							useNativeDriver: false,
+							listener: (e: NativeSyntheticEvent<NativeScrollEvent>) =>
+								setCollapsed(e.nativeEvent.contentOffset.y > 75),
+						},
 					)}
 					contentContainerStyle={{ paddingTop: 0 }}
 				>
@@ -406,10 +416,10 @@ export default function CompletedServiceDetailScreen() {
 								transform: [{ scale: imageScale }],
 							}}
 						>
-							<FastImage
+							<Image
 								source={{ uri: service.workImages[activeImage] }}
 								style={styles.headerImage}
-								resizeMode={FastImage.resizeMode.cover}
+								contentFit="cover"
 							/>
 						</Animated.View>
 						<LinearGradient
@@ -493,10 +503,10 @@ export default function CompletedServiceDetailScreen() {
 										]}
 										onPress={() => setActiveImage(index)}
 									>
-										<FastImage
+										<Image
 											source={{ uri: item }}
 											style={styles.galleryImage}
-											resizeMode={FastImage.resizeMode.cover}
+											contentFit="cover"
 										/>
 									</TouchableOpacity>
 								)}
@@ -641,12 +651,12 @@ export default function CompletedServiceDetailScreen() {
 											{service.testimonial.rating}/5
 										</Text>
 									</View>
-									<FastImage
+									<Image
 										source={{
 											uri: `https://ui-avatars.com/api/?name=${service.client.replace(' ', '+')}&background=0D8ABC&color=fff`,
 										}}
 										style={styles.testimonialImage}
-										resizeMode={FastImage.resizeMode.cover}
+										contentFit="cover"
 									/>
 								</View>
 								<Text style={styles.testimonialText}>
@@ -683,10 +693,10 @@ export default function CompletedServiceDetailScreen() {
 											>
 												<View style={styles.testimonialItemHeader}>
 													<View style={styles.testimonialUser}>
-														<FastImage
+														<Image
 															source={{ uri: item.clientImage }}
 															style={styles.testimonialUserImage}
-															resizeMode={FastImage.resizeMode.cover}
+															contentFit="cover"
 														/>
 														<View>
 															<Text style={styles.testimonialUserName}>
@@ -720,7 +730,7 @@ export default function CompletedServiceDetailScreen() {
 									router.push({
 										pathname: '/(services)/service-details',
 										params: {
-											serviceId: service.id,
+											id: service.id,
 											origin: 'home',
 										},
 									})
@@ -964,7 +974,7 @@ const useStyles = (theme: Theme) =>
 		detailLabel: {
 			fontSize: theme.size.xs,
 			fontFamily: theme.fonts.medium.fontFamily,
-			color: theme.colors.secondary,
+			color: theme.colors.muted,
 			marginBottom: 2,
 		},
 		detailValue: {

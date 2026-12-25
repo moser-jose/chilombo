@@ -5,9 +5,9 @@ import { Stack, useRouter } from 'expo-router'
 import { Text, View, TouchableOpacity } from '@/src/components/Themed'
 import { useTheme } from '@/src/hooks/useTheme'
 import { Theme } from '@/src/types/theme'
-import StatusCheckout from '@/src/components/ui/StatusCheckout'
+import CheckoutSteps from '@/src/components/ui/CheckoutSteps'
 import { TextInput, FileInput } from '@/src/components/Themed'
-import { useStateStore } from '@/src/store/store'
+import { useCheckoutStore, useStateStore } from '@/src/store/store'
 import { useShallow } from 'zustand/react/shallow'
 
 interface PaymentMethod {
@@ -49,10 +49,15 @@ export default function PaymentWithFile() {
 		})),
 	)
 
+	const resetCheckout = useCheckoutStore(state => state.resetCheckout)
+
 	const selectedMethodFunc = useCallback((method: string) => {
 		setSelectedMethod(method)
 		setComprovante(false)
 	}, [])
+
+	const needsReceipt = ['banc', 'express', 'pix'].includes(selectedMethod)
+	const isDisabled = !selectedMethod || (needsReceipt && !comprovante)
 
 	const handlePayment = () => {
 		if (!selectedMethod) {
@@ -60,11 +65,9 @@ export default function PaymentWithFile() {
 			return
 		}
 
-		if (selectedMethod === 'banc' || selectedMethod === 'express') {
-			if (!comprovante) {
-				Alert.alert('Erro', 'É necessário anexar o comprovante de pagamento')
-				return
-			}
+		if (needsReceipt && !comprovante) {
+			Alert.alert('Erro', 'É necessário anexar o comprovante de pagamento')
+			return
 		}
 
 		Alert.alert(
@@ -73,7 +76,11 @@ export default function PaymentWithFile() {
 			[
 				{
 					text: 'OK',
-					onPress: () => router.push('/(main)'),
+					onPress: () => {
+						setComprovante(null)
+						resetCheckout()
+						router.dismissTo('/(main)')
+					},
 				},
 			],
 		)
@@ -120,37 +127,7 @@ export default function PaymentWithFile() {
 				}}
 			/>
 			<View style={styles.container}>
-				<View style={styles.statusContainer}>
-					<StatusCheckout
-						status="Endereço"
-						styleText={styles.statusText}
-						styleNumber={styles.statusText}
-						colorIcon={theme.colors.primary}
-						number={1}
-					/>
-					<Ionicons
-						name="chevron-forward"
-						size={20}
-						color={theme.colors.border}
-					/>
-					<StatusCheckout
-						status="Revisão"
-						styleText={styles.statusText}
-						styleNumber={styles.statusText}
-						colorIcon={theme.colors.primary}
-						number={2}
-					/>
-					<Ionicons
-						name="chevron-forward"
-						size={20}
-						color={theme.colors.border}
-					/>
-					<StatusCheckout
-						status="Pagamento"
-						colorIcon={theme.colors.primary}
-						number={3}
-					/>
-				</View>
+				<CheckoutSteps current={3} />
 
 				<ScrollView style={styles.content}>
 					<View style={styles.methodsContainer}>
@@ -296,9 +273,7 @@ export default function PaymentWithFile() {
 
 							{comprovante && removeFileInput && (
 								<View style={styles.fileInfo}>
-									<Text style={styles.fileInfoTitle}>
-										✅ Comprovante anexado:
-									</Text>
+									<Text style={styles.fileInfoTitle}>Comprovante anexado:</Text>
 									<View style={styles.fileInfoTextContainer}>
 										<Text style={styles.fileInfoText}>
 											{comprovante.name} |{' '}
@@ -391,31 +366,15 @@ export default function PaymentWithFile() {
 								</View>
 							</View>
 
-							{/* <FileInput {...getFileInputProps()} /> */}
+							<FileInput {...getFileInputProps()} />
 						</View>
 					) : null}
 				</ScrollView>
 
 				<TouchableOpacity
-					style={[
-						styles.button,
-						(!selectedMethod ||
-							((selectedMethod === 'banc' ||
-								selectedMethod === 'express' ||
-								selectedMethod === 'pix') &&
-								!removeFileInput &&
-								!comprovante)) &&
-							styles.buttonDisabled,
-					]}
+					style={[styles.button, isDisabled && styles.buttonDisabled]}
 					onPress={handlePayment}
-					disabled={
-						!selectedMethod ||
-						((selectedMethod === 'banc' ||
-							selectedMethod === 'express' ||
-							selectedMethod === 'pix') &&
-							!removeFileInput &&
-							!comprovante)
-					}
+					disabled={isDisabled}
 				>
 					<Text style={styles.buttonText}>Finalizar Compra</Text>
 				</TouchableOpacity>
@@ -426,20 +385,6 @@ export default function PaymentWithFile() {
 
 const useStyles = (theme: Theme) =>
 	StyleSheet.create({
-		statusContainer: {
-			marginTop: 10,
-			backgroundColor: theme.colors.card,
-			borderRadius: 12,
-			paddingHorizontal: 10,
-			paddingVertical: 16,
-			borderWidth: 1,
-			borderColor: theme.colors.border,
-			flexDirection: 'row',
-			justifyContent: 'space-between',
-			alignItems: 'center',
-			width: '100%',
-			marginBottom: 20,
-		},
 		container: {
 			flex: 1,
 			padding: 16,
@@ -519,9 +464,6 @@ const useStyles = (theme: Theme) =>
 			fontFamily: theme.fonts.bold.fontFamily,
 			color: theme.colors.text,
 			marginBottom: 8,
-		},
-		statusText: {
-			color: theme.colors.primary,
 		},
 		bankText: {
 			fontSize: theme.size.xs,
@@ -627,10 +569,9 @@ const useStyles = (theme: Theme) =>
 			marginVertical: 16,
 		},
 		buttonText: {
-			color: '#fff',
-			fontSize: theme.size.xsB,
-			fontFamily: theme.fonts.medium.fontFamily,
-			textAlign: 'center',
+			fontSize: theme.size.sm,
+			fontFamily: theme.fonts.semibold.fontFamily,
+			color: theme.colors.onPrimary,
 		},
 		buttonDisabled: {
 			backgroundColor: theme.colors.disabled,

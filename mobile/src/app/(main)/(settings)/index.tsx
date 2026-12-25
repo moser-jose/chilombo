@@ -1,11 +1,9 @@
-import { StyleSheet, ScrollView, TouchableOpacity } from 'react-native'
-import * as Linking from 'expo-linking'
+import { StyleSheet, ScrollView, Share, TouchableOpacity } from 'react-native'
 import { Text, View } from '@/src/components/Themed'
 import { Ionicons } from '@expo/vector-icons'
-import { useClerk } from '@clerk/clerk-expo'
+import { useClerk } from '@clerk/expo'
 import { FontSize } from '@/src/constants/FontSize'
 import { useRouter } from 'expo-router'
-import Colors from '@/src/constants/Theme'
 import { useState } from 'react'
 import ModalMessage from '@/src/components/modal/ModalMessage'
 import Constants from 'expo-constants'
@@ -21,7 +19,6 @@ export default function SettingsScreen() {
 	const handleSignOut = async () => {
 		try {
 			await signOut()
-			Linking.openURL(Linking.createURL('/'))
 		} catch (err) {
 			console.error(JSON.stringify(err, null, 2))
 		}
@@ -35,12 +32,6 @@ export default function SettingsScreen() {
 				contentInsetAdjustmentBehavior="automatic"
 			>
 				<View style={styles.container}>
-					<View
-						style={styles.separator}
-						lightColor="#eee"
-						darkColor="rgba(255,255,255,0.1)"
-					/>
-
 					<View style={styles.menuContainer}>
 						<TouchableOpacity
 							style={styles.menuItem}
@@ -56,8 +47,8 @@ export default function SettingsScreen() {
 							</View>
 							<Ionicons
 								name="chevron-forward-outline"
-								size={24}
-								color={'#ccc'}
+								size={20}
+								color={theme.colors.muted}
 							/>
 						</TouchableOpacity>
 
@@ -72,12 +63,19 @@ export default function SettingsScreen() {
 							</View>
 							<Ionicons
 								name="chevron-forward-outline"
-								size={24}
-								color={'#ccc'}
+								size={20}
+								color={theme.colors.muted}
 							/>
 						</TouchableOpacity>
 
-						<TouchableOpacity style={styles.menuItem}>
+						<TouchableOpacity
+							style={styles.menuItem}
+							onPress={() =>
+								Share.share({
+									message: 'Chilombo: serviços completos para a sua casa',
+								})
+							}
+						>
 							<View style={styles.menuLeftContent}>
 								<Ionicons
 									name="share-social-outline"
@@ -117,8 +115,7 @@ export default function SettingsScreen() {
 				<View style={styles.footerContainer}>
 					<Text style={styles.footerText}>Versão</Text>
 					<Text style={styles.footerNumber}>
-						V{Constants.expoConfig?.version} T0.1
-						{/* V1.4.T01 */}
+						{Constants.expoConfig?.version}
 					</Text>
 				</View>
 			</ScrollView>
@@ -149,25 +146,19 @@ const makeStyles = (theme: Theme) =>
 		},
 
 		footerContainer: {
-			position: 'fixed',
-			bottom: 0,
+			paddingBottom: 24,
 		},
 		footerText: {
 			textAlign: 'center',
 			fontSize: FontSize.xss,
 			fontFamily: theme.fonts.semibold.fontFamily,
-			color: '#666',
+			color: theme.colors.muted,
 		},
 		footerNumber: {
 			textAlign: 'center',
 			fontSize: FontSize.xs,
 			fontFamily: theme.fonts.regular.fontFamily,
-			color: '#666',
-		},
-		separator: {
-			marginTop: 10,
-			height: 1,
-			width: '100%',
+			color: theme.colors.muted,
 		},
 		menuContainer: {
 			marginTop: 10,
@@ -177,7 +168,7 @@ const makeStyles = (theme: Theme) =>
 			alignItems: 'center',
 			paddingVertical: 15,
 			borderBottomWidth: 1,
-			borderBottomColor: 'rgba(147, 137, 137, 0.28)',
+			borderBottomColor: theme.colors.border,
 			justifyContent: 'space-between',
 		},
 		menuLeftContent: {
@@ -192,6 +183,6 @@ const makeStyles = (theme: Theme) =>
 		},
 		logoutText: {
 			fontFamily: theme.fonts.medium.fontFamily,
-			color: Colors.dark.colors.primary,
+			color: theme.colors.primary,
 		},
 	})

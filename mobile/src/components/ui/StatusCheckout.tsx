@@ -27,7 +27,6 @@ export default function StatusCheckout({
 	styleNumber,
 }: {
 	status: string
-	colorIcon: string
 	number: number
 	styleText?: StyleProp<TextStyle>
 	styleNumber?: StyleProp<TextStyle>

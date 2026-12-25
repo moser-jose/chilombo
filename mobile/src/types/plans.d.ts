@@ -1,14 +1,13 @@
-export interface SubPlan{
-    id:string,
-    title: string,
-    price: number,
-    type: string,
-    description: string,
-    activities: string[] | [],
-    
+export interface SubPlan {
+	id: number
+	title: string
+	price: number
+	type: string
+	description: string
+	activities: string[]
 }
-export interface Plan{
-    id: string,
-    title: string,
-    subplan: SubPlan[]
+
+// Plano escolhido no detalhe do serviço, já com o preço do período selecionado.
+export interface SelectedPlan extends SubPlan {
+	period: string
 }

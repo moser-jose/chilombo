@@ -8,48 +8,16 @@ import {
 	KeyboardAvoidingView,
 	Platform,
 } from 'react-native'
-import { useCheckoutStore, useThemeStore } from '../../store/store'
+import { useCheckoutStore } from '../../store/store'
 import { Link, router, Stack } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { useTheme } from '@/src/hooks/useTheme'
 import { Theme } from '@/src/types/theme'
 import { TouchableOpacity } from '@/src/components/Themed'
-import StatusCheckout from '@/src/components/ui/StatusCheckout'
+import CheckoutSteps from '@/src/components/ui/CheckoutSteps'
 import { Address } from '@/types/address'
 import { useShallow } from 'zustand/react/shallow'
 import { useAddressesStore } from '@/src/hooks/useAddresses'
-
-/* id: string
-title: string
-address: string
-neighborhood?: string | null
-centrality?: string | null
-commune?: string | null
-block?: string | null
-street?: string | null
-number?: string | null
-apartment?: string | null
-building_number?: string | null
-city: string
-state: string
-zipCode?: string | null */
-
-//Normal
-
-//Rua, number,
-//building_number, apartment
-//neighborhood, city, state
-
-//centrality
-
-//centrality,
-//block, building_number, apartment
-//neighborhood, city, state
-
-//block, street, number,
-//neighborhood, city, state
-
-//neighborhood, city, state
 
 export default function AddressSelect() {
 	const address = useCheckoutStore(useShallow(state => state.address))
@@ -61,16 +29,12 @@ export default function AddressSelect() {
 		})),
 	)
 
-	const { theme } = useThemeStore(useShallow(state => ({
-		theme: state.theme,
-	})))
+	const { theme } = useTheme()
 	const styles = useStyles(theme as Theme)
 
 	const handleSelectAddress = (selectedAddress: Address) => {
 		setAddress(selectedAddress)
 	}
-
-
 
 	return (
 		<>
@@ -119,37 +83,7 @@ export default function AddressSelect() {
 				behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
 				keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
 			>
-				<View style={styles.statusContainer}>
-					<StatusCheckout
-						status="Endereço"
-						colorIcon={theme.colors.primary}
-						number={1}
-					/>
-					<Ionicons
-						name="chevron-forward-outline"
-						size={16}
-						color={theme.colors.border}
-					/>
-					<StatusCheckout
-						styleText={styles.statusText}
-						styleNumber={styles.statusText}
-						status="Resumo"
-						colorIcon={theme.colors.border}
-						number={2}
-					/>
-					<Ionicons
-						name="chevron-forward-outline"
-						size={16}
-						color={theme.colors.border}
-					/>
-					<StatusCheckout
-						styleText={styles.statusText}
-						styleNumber={styles.statusText}
-						status="Pagamento"
-						colorIcon={theme.colors.primary}
-						number={3}
-					/>
-				</View>
+				<CheckoutSteps current={1} />
 
 				<ScrollView
 					style={styles.addressList}
@@ -296,23 +230,6 @@ export default function AddressSelect() {
 
 const useStyles = (theme: Theme) =>
 	StyleSheet.create({
-		statusContainer: {
-			marginTop: 10,
-			backgroundColor: theme.colors.card,
-			borderRadius: 12,
-			paddingHorizontal: 10,
-			paddingVertical: 16,
-			borderWidth: 1,
-			borderColor: theme.colors.border,
-			flexDirection: 'row',
-			justifyContent: 'space-between',
-			alignItems: 'center',
-			width: '100%',
-			marginBottom: 20,
-		},
-		statusText: {
-			color: theme.colors.cancelButton,
-		},
 		container: {
 			flex: 1,
 			padding: 16,
@@ -367,10 +284,9 @@ const useStyles = (theme: Theme) =>
 			marginVertical: 16,
 		},
 		buttonText: {
-			color: '#fff',
-			fontSize: theme.size.xsB,
-			fontFamily: theme.fonts.medium.fontFamily,
-			marginRight: 8,
+			fontSize: theme.size.sm,
+			fontFamily: theme.fonts.semibold.fontFamily,
+			color: theme.colors.onPrimary,
 		},
 		buttonDisabled: {
 			backgroundColor: theme.colors.disabled,
@@ -380,7 +296,7 @@ const useStyles = (theme: Theme) =>
 			marginHorizontal: 20,
 			fontSize: theme.size.xs,
 			fontFamily: theme.fonts.regular.fontFamily,
-			color: '#444',
+			color: theme.colors.muted,
 			textAlign: 'center',
 		},
 		infoTextBold: {

@@ -1,15 +1,12 @@
-import { Redirect, Stack } from 'expo-router'
-import { useAuth } from '@clerk/clerk-expo'
+import { Stack } from 'expo-router'
 import { useTheme } from '@/src/hooks/useTheme'
 import { View } from '@/src/components/Themed'
 export default function AuthLayout() {
 	const { theme } = useTheme()
-	const { isLoaded, isSignedIn } = useAuth()
-	if (!isLoaded) return null
-	if (isSignedIn) return <Redirect href="/(main)" />
 
 	const headerOptions = {
 		headerShown: true,
+		headerTitleStyle: { fontFamily: theme.fonts.semibold.fontFamily },
 		headerShadowVisible: true,
 		headerTransparent: false,
 		headerBackground: () => (
@@ -31,6 +28,7 @@ export default function AuthLayout() {
 			<Stack.Screen name="index" options={headerOptions} />
 			<Stack.Screen name="sign-up" options={headerOptions} />
 			<Stack.Screen name="reset-password" options={headerOptions} />
+			<Stack.Screen name="reset-password-confirm" options={headerOptions} />
 		</Stack>
 	)
 }
